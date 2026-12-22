@@ -1,0 +1,47 @@
+AFTER RAIN    雨上がり
+A walk through a fictional Tokyo shopping lane inspired by Kōenji
+
+Open After Rain.html in a desktop browser with WebGL 2 and hardware
+acceleration. Everything is stored locally. Click once inside the street
+to capture the mouse and enable sound. Headphones help with direction.
+
+Press T for a 36-second guided walk, or start exploring with WASD.
+Press T again to take over. R takes you back to the starting point.
+
+THE WALK
+Move with WASD and look around with the mouse or arrow keys. Hold Shift
+to walk faster, C to crouch or Z to look more closely. Approach the bicycles
+on your left. The cat turns to follow you. Press E nearby to kneel and look
+at the cat. Move away or press Q to stand.
+
+THE VENDING MACHINES
+Just past the bicycles, look right for two illuminated machines.
+Stand about one metre in front of either one. Aim the middle of the view at
+a drink until the small button below it turns amber. You can also use the
+wheel or keys 1 to 6 to choose a flavour.
+
+1   Yuzu          2   Mandarin orange     3   Sparkling water
+4   White peach   5   Green apple         6   Grape
+
+Press E or click to press the lit button. If you were looking away,
+E first turns you toward the machine. Wait for the can to settle on the
+tray. Press E or click again to lift it. Drag with the left mouse button
+or use WASD to rotate it. Scroll to zoom. A short click or E opens the
+can. Q or right-click puts it away. Continue down the lane for the train.
+
+OTHER CONTROLS
+F toggles fullscreen. P toggles reduced resolution. M toggles sound.
+Esc releases the mouse. Click the scene to capture it again.
+
+FILES
+Walkthrough.mp4 is a recording of the real-time guided walk with stereo sound.
+The four PNGs are stills rendered with Blender Cycles.
+After Rain.blend contains an editable 864-frame version of the walk at
+24 fps, with packed textures and audio. Open it in Blender 5.2 or newer.
+The live controls run in the HTML version. Open the Blender camera view
+and press F12 to render the current frame. The Blender viewport and the
+browser use different lighting and shading, so they will look different.
+
+The project uses original labels, procedural sound and models built for
+this scene, alongside Poly Haven textures and props. Asset credits and
+the Three.js licence are included in the source archive.

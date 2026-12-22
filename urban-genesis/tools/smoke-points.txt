@@ -1,0 +1,6 @@
+execute if block -96 -55 -57 minecraft:gray_concrete run say URBAN_TEST_ROAD_OK
+execute if block 2 -55 -57 minecraft:gray_concrete run say URBAN_TEST_BRIDGE_OK
+execute if block 1 -57 -50 minecraft:water run say URBAN_TEST_CANAL_OK
+execute if block 36 -54 -48 minecraft:air run say URBAN_TEST_ENTRY_OK
+execute if block 34 -54 -33 minecraft:polished_andesite_stairs[facing=east] run say URBAN_TEST_STAIR_OK
+execute if block 36 -51 -49 minecraft:shroomlight run say URBAN_TEST_LAMP_OK

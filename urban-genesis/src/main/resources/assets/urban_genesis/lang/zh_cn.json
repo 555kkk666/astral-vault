@@ -1,0 +1,10 @@
+{
+  "item.urban_genesis.planner": "万象都市规划图",
+  "item.urban_genesis.city_compass": "城市罗盘",
+  "message.urban_genesis.compass.no_city": "还没有可传送的城市，或者城市入口被挡住了。",
+  "message.urban_genesis.compass.arrived": "已抵达最近可通行的城市。",
+  "message.urban_genesis.city.searching": "万象都市正在出生点附近寻找建城地点。",
+  "message.urban_genesis.city.started": "%1$s 格宽的城市已开始施工，中心 X=%2$s，Z=%3$s。完工后可用城市罗盘前往。",
+  "message.urban_genesis.city.completed": "城市完工。中心 X=%1$s，Z=%2$s。手持城市罗盘右键可前往最近的城市。",
+  "message.urban_genesis.city.no_site": "出生点周围没有找到合适地形。可去平原用 /city generate 512 规划，或用 /city find 重新搜索。"
+}

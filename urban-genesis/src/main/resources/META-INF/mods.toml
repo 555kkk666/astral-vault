@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="MIT"
+[[mods]]
+modId="urban_genesis"
+version="0.2.2"
+displayName="Urban Genesis · 万象都市"
+description='''Seeded cities with furnished interiors and resumable, chunk-based generation.'''
+[[dependencies.urban_genesis]]
+modId="forge"
+mandatory=true
+versionRange="[47,48)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.urban_genesis]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"

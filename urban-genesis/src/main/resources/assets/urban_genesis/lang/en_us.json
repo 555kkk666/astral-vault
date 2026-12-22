@@ -1,0 +1,10 @@
+{
+  "item.urban_genesis.planner": "Urban Genesis Planner",
+  "item.urban_genesis.city_compass": "City Compass",
+  "message.urban_genesis.compass.no_city": "No completed city has an open arrival point yet.",
+  "message.urban_genesis.compass.arrived": "Arrived at the nearest accessible city.",
+  "message.urban_genesis.city.searching": "Urban Genesis is surveying the area around world spawn.",
+  "message.urban_genesis.city.started": "Started a %1$s-block-wide city centered at X=%2$s, Z=%3$s. The City Compass will reach it when construction is finished.",
+  "message.urban_genesis.city.completed": "City completed at X=%1$s, Z=%2$s. Use the City Compass to travel to the nearest completed city.",
+  "message.urban_genesis.city.no_site": "No suitable site was found near world spawn. Try /city find or plan manually with /city generate 512."
+}

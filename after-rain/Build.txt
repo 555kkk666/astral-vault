@@ -1,0 +1,59 @@
+AFTER RAIN    |    SOURCE
+
+Extract the archive into its own directory. Run the commands below from
+the work folder. Its sibling outputs folder receives generated files.
+The packaged HTML and .blend can each run independently of this archive.
+
+BUILD THE BLENDER FILE
+The source includes all geometry, art, textures, motion and sound.
+Blender 5.2.3 was used with Cycles and OptiX. The script can use CPU
+rendering when an OptiX device is unavailable.
+
+blender -b --factory-startup -P blender_build.py -- guided final
+
+RENDER THE FOUR STILLS
+Run this separately from the guided build. The macro setup uses a
+separate product camera, product lighting and a spray of bubbles.
+
+blender -b --factory-startup -P blender_build.py -- final Street Kuro Aozora Yuzu
+
+BUILD THE OFFLINE GAME
+Use Python 3.12, Node.js and npm. The initial npm install needs a
+connection. The resulting HTML includes its textures, meshes and scripts.
+
+npm ci
+python pack.py
+
+EDIT THE SCENE
+model.py defines geometry helpers, materials, and the glTF prop reader.
+lane.py builds the architecture, infrastructure, train and street surface.
+details.py builds the bicycle, vending machines, cans and controls.
+kuro.py generates the cat from smooth implicit surfaces and short fibres.
+
+To regenerate scene.bin and scene.json after geometry changes, run
+
+python -m pip install numpy scikit-image
+python model.py
+
+The original artwork is already in art. To redraw it, printshop.py uses
+Pillow and locally installed Windows fonts. The fonts are not redistributed.
+get.py can fetch the Poly Haven source assets again with curl.exe.
+
+game.js implements the walk, interactions and guided camera. shaders.js
+handles surface shading, shadows, reflections and post-processing.
+sound.js generates the soundscape in Web Audio. blender_build.py creates
+the bpy scene. guided.py applies the sampled transforms and audio from
+motion.json and tour.wav. The browser uses a live controller, while the
+Blender animation uses recorded transforms. Changing the live route
+requires a fresh motion capture to update the Blender animation.
+
+OPTIONAL TEST AND CAPTURE TOOLS
+The Python checks use Playwright with an installed Windows Chrome browser.
+Run python -m pip install playwright and python pack.py test before testing.
+Run python validate.py to check interactions and python release.py for
+the packaged HTML. motion.py samples the guided route at 24 fps. record.py
+records the route and mix to tour.h264 and tour.wav using WebCodecs and
+OfflineAudioContext. The final mux uses FFmpeg.
+
+ffmpeg -r 30 -i tour.h264 -i tour.wav -c:v copy -c:a aac -b:a 224k -af "afade=t=in:d=0.48,afade=t=out:st=35:d=1" -movflags +faststart ../outputs/Walkthrough.mp4
+
