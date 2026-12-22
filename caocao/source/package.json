@@ -1,0 +1,1 @@
+{"name":"cao-cao-jianan","private":true,"type":"module","scripts":{"dev":"vite","test":"node --test test.mjs","demo":"node build.mjs","build":"vite build"},"devDependencies":{"vite":"6.4.1","typescript":"5.9.3"}}

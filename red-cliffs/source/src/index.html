@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172323"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='5' fill='%23713d2b'/%3E%3Ctext x='32' y='48' text-anchor='middle' fill='%23e3d0a1' font-size='46'%3E汉%3C/text%3E%3C/svg%3E"><title>一念千年 · 赤壁前夜</title><meta name="description" content="穿越成为曹操，在赤壁前夜的3D军营中探索、交流、决策，观看另一条历史。无需API Key的本地演示。"><style>/*CSS*/</style></head>
+<body class="at-title">
+<canvas id="world" tabindex="0" aria-label="三维军营：使用WASD移动，鼠标拖动环顾，靠近人物按E交谈"></canvas>
+<div id="shade" aria-hidden="true"></div><div id="labels"></div>
+<div id="loading"><span class="seal">汉</span><p>江风正在吹来</p><small>正在搭建营帐、舟船与江岸…</small></div>
+<main id="title-screen" hidden>
+ <div class="title-copy"><div class="edition"><span class="seal small">汉</span>历史穿越体验 <span class="line"></span> 首章</div><h1>一念<br><span>千年</span></h1><div class="chapter-name">赤壁前夜</div><p class="title-desc">醒来时，你已是曹操。<br>江面无言，天下尚未落笔。</p><div class="start-row"><button id="start" class="primary">入梦 · 成为曹操 <span>↗</span></button><button id="continue" class="quiet" hidden>继续上次旅程</button></div><p class="mode-note">无需密钥 · 本地对话与规则推演 · 约 15 分钟</p></div>
+ <div class="title-coordinate"><span>公元 208 年</span><strong>荆州 · 长江北岸</strong><p>此刻，你还有选择。</p></div>
+ <footer class="title-footer"><span>探索军营　/　听见不同立场　/　决定另一条历史</span><button id="about-title" class="text-button">体验说明</button></footer>
+</main>
+<div id="hud" hidden>
+ <header class="hud-left"><span class="seal small">曹</span><div><small id="chapter-date"></small><h2 id="chapter-title"></h2><p id="objective"></p></div></header>
+ <nav class="hud-nav" aria-label="游戏菜单"><button id="journal-btn" title="见闻手册 J">见闻 <kbd>J</kbd></button><button id="map-btn" title="营地地图 M">舆图 <kbd>M</kbd></button><button id="settings-btn" aria-label="打开设置">设置</button></nav>
+ <div id="crosshair" aria-hidden="true">·</div><div id="hint" role="status"></div>
+ <div class="chapter-progress"><span id="progress-text"></span><div id="progress-dots"></div></div>
+ <button id="council-btn" class="council-btn"><small>军令由你决定</small><span>召集议事 <b>→</b></span></button>
+ <div id="touch-controls"><button data-move="KeyA" aria-label="向左">←</button><button data-move="KeyW" aria-label="向前">↑</button><button data-move="KeyS" aria-label="向后">↓</button><button data-move="KeyD" aria-label="向右">→</button><button id="touch-interact">交谈</button></div>
+</div>
+<dialog id="panel"><button id="panel-close" aria-label="关闭面板">×</button><div id="panel-content"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="fatal" hidden><h2>画面暂时无法启动</h2><p id="fatal-text"></p><p>请用支持 WebGL 的新版 Chrome 或 Edge 打开，并启用浏览器硬件加速。</p><button onclick="location.reload()">重新加载</button></div>
+<script>/*THREE*/</script><script>/*SIMULATION*/</script><script>/*WORLD*/</script><script>/*APP*/</script>
+</body></html>

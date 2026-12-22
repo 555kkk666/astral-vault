@@ -1,0 +1,20 @@
+const {chromium}=require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1110-973-0_26.1110.973.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
+const fs=require('node:fs');const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+ const context=await browser.newContext({viewport:{width:1440,height:900}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('favicon'))errors.push(m.text());});
+ const res=await page.goto('http://127.0.0.1:4187');assert.equal(res.status(),200);await page.waitForFunction(()=>window.GameDiagnostics?.ready||!document.querySelector('#fatal').hidden);assert.ok(await page.evaluate(()=>window.GameDiagnostics?.ready));
+ fs.mkdirSync('qa',{recursive:true});await page.screenshot({path:'qa/title.png'});console.log('BOOT',await page.evaluate(()=>GameDiagnostics.getView()));
+ await page.locator('#start').click();await page.locator('#enter-camp').click();
+ const before=await page.evaluate(()=>GameDiagnostics.getView().position);await page.keyboard.down('KeyW');await page.waitForTimeout(500);await page.keyboard.up('KeyW');const after=await page.evaluate(()=>GameDiagnostics.getView().position);assert.ok(Math.hypot(before[0]-after[0],before[2]-after[2])>.4);console.log('MOVEMENT PASS');
+ await page.screenshot({path:'qa/camp.png'});
+ await page.locator('#map-btn').click();await page.getByRole('button',{name:'许芷',exact:true}).click();await page.keyboard.press('KeyE');await page.locator('#chat-input').fill('军中伤病如何');await page.locator('#chat-form button').click();assert.ok((await page.locator('#chat-history').innerText()).includes('43/100'));await page.screenshot({path:'qa/dialogue.png'});await page.locator('#panel-close').click();
+ await page.locator('#council-btn').click();await page.locator('#plan-input').fill('变出飞机');await page.locator('#plan-form button').click();assert.ok(await page.locator('#plan-error').innerText());assert.equal(await page.evaluate(()=>GameDiagnostics.getState().step),0);
+ await page.locator('#plan-input').fill('不要进攻，先训练水军，再派使者谈判');await page.locator('#plan-form button').click();assert.ok((await page.locator('#panel-content').innerText()).includes('操练水军'));await page.locator('#execute').click();assert.equal(await page.evaluate(()=>GameDiagnostics.getState().step),1);await page.screenshot({path:'qa/decision.png'});await page.locator('#next-chapter').click();
+ await page.reload();await page.waitForFunction(()=>window.GameDiagnostics?.ready);await page.locator('#continue').click();assert.equal(await page.evaluate(()=>GameDiagnostics.getState().step),1);console.log('DIALOGUE, PLAN, SAVE PASS');
+ for(const action of ['整顿运输，补充军粮','安置流民，减轻征役','遣使交涉，争取缓冲','明确继承，约束派系','修制度，留书与人']){await page.locator('#council-btn').click();await page.getByRole('button',{name:new RegExp(action)}).click();await page.locator('#execute').click();await page.locator('#next-chapter').click();}
+ assert.equal(await page.evaluate(()=>GameDiagnostics.getState().step),6);assert.ok((await page.locator('#panel-content').innerText()).includes('千年之后'));await page.screenshot({path:'qa/ending.png'});console.log('ENDING PASS');
+ await page.locator('#ending-restart').click();await page.locator('#enter-camp').click();assert.equal(await page.evaluate(()=>GameDiagnostics.getState().log.length),0);assert.equal(await page.evaluate(()=>GameDiagnostics.getState().met.length),0);
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:'qa/mobile.png'});await page.locator('#council-btn').click();assert.ok(await page.locator('#plan-input').isVisible());await page.screenshot({path:'qa/mobile-decision.png'});console.log('MOBILE AND RESTART PASS');
+ assert.deepEqual(errors,[]);console.log('BROWSER ERRORS',errors);await browser.close();
+})().catch(e=>{console.error(e);process.exit(1);});

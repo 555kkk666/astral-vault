@@ -1,0 +1,9 @@
+[package]
+name = "yuzhe_crop_skills_engine"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Dependency-free behavior core for three Yuzhe crop sowing skills"
+
+[lib]
+path = "src/lib.rs"

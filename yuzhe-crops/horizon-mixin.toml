@@ -1,0 +1,95 @@
+[mod]
+id = "yuzhe_crop_skills"
+version = "0.1.4"
+
+[compatibility]
+horizon_revision = "9f42064c11efe7ef3e5ed2baad7ddc2a3b36eea0"
+
+[[crate]]
+id = "engine"
+path = "engine"
+
+[[module]]
+id = "runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "yuzhe_crop_runtime"
+source = "runtime.rs"
+visibility = "pub(crate)"
+
+[[module]]
+id = "forms"
+file = "crates/horizon-client/src/game.rs"
+name = "yuzhe_forms"
+source = "forms.rs"
+visibility = "pub(crate)"
+
+[[injection]]
+id = "register_commands"
+hook = "register_commands"
+hook_version = 1
+kind = "HEAD"
+helper = "register_commands.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "commands", ty = "&mut Vec<horizon_client::mod_api::NativeCommand>", value = "commands" },
+]
+
+[[injection]]
+id = "perform_command"
+hook = "perform_command"
+hook_version = 1
+kind = "HEAD"
+helper = "perform_command.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "player", ty = "&horizon_client::mod_api::NativeServerPlayer", value = "player" },
+  { name = "command", ty = "&str", value = "command" },
+  { name = "ran", ty = "&mut bool", value = "ran" },
+]
+
+[[injection]]
+id = "level_tick_post"
+hook = "level_tick_post"
+hook_version = 1
+kind = "HEAD"
+helper = "level_tick_post.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "dimension", ty = "&str", value = "dimension" },
+]
+
+[[module]]
+id = "flight"
+file = "crates/horizon-client/src/game.rs"
+name = "yuzhe_flight"
+source = "flight.rs"
+visibility = "pub(crate)"
+
+[[injection]]
+id = "client_flight_tick"
+hook = "tick"
+hook_version = 1
+kind = "HEAD"
+helper = "client_flight_tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[injection]]
+id = "client_flight_packet"
+hook = "client_packet"
+hook_version = 1
+kind = "HEAD"
+helper = "client_flight_packet.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "packet", ty = "&horizon_client::mod_api::ClientboundPlayPacket", value = "packet" },
+]
+
+[[injection]]
+id = "client_flight_reset"
+hook = "client_level_unload"
+hook_version = 1
+kind = "HEAD"
+helper = "client_flight_reset.rs"
+bindings = []

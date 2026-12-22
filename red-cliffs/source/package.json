@@ -1,0 +1,1 @@
+{"name":"yinian-qiannian","version":"0.1.0","private":true,"scripts":{"test":"node --test tests/*.test.mjs","build":"node build.mjs","start":"node serve.mjs"}}
