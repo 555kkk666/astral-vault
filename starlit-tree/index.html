@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081913">
+<title>今夜，星光落满枝头 · 3D 圣诞树</title>
+<style>
+  :root{color-scheme:dark;--cream:#f9edce;--gold:#e6cb8e;--muted:#b9c3b3;--line:#e8ce912f}
+  *{box-sizing:border-box}[hidden]{display:none!important}html,body{width:100%;min-height:100%;margin:0}body{background:#081913;color:var(--cream);font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;overflow:hidden}
+  .stage{position:relative;isolation:isolate;height:100vh;height:100dvh;min-height:460px;overflow:hidden;background:radial-gradient(ellipse at 69% 39%,#214637 0%,#122e25 31%,#0a1e18 58%,#061511 93%)}
+  .stage::before{content:"";position:absolute;inset:0;background:linear-gradient(116deg,#06130e72,transparent 61%),radial-gradient(ellipse at 69% 79%,#85996a1f,transparent 46%);pointer-events:none}
+  canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}canvas:focus-visible{outline:1px dashed var(--gold);outline-offset:-4px}
+  .frame{position:absolute;z-index:2;inset:20px;border:1px solid var(--line);pointer-events:none}.frame i{position:absolute;width:11px;height:11px;border:solid #e6c9879c}.frame i:nth-child(1){top:-1px;left:-1px;border-width:1px 0 0 1px}.frame i:nth-child(2){top:-1px;right:-1px;border-width:1px 1px 0 0}.frame i:nth-child(3){bottom:-1px;left:-1px;border-width:0 0 1px 1px}.frame i:nth-child(4){bottom:-1px;right:-1px;border-width:0 1px 1px 0}
+  .label{position:absolute;top:46px;left:53px;display:flex;align-items:center;gap:11px;color:#dfd2b0;font-size:12px;letter-spacing:.21em;pointer-events:none}.label-icon{font:21px Georgia;color:var(--gold);line-height:1}
+  .copy{position:absolute;left:clamp(49px,7.35vw,143px);top:46%;transform:translateY(-50%);max-width:44%;pointer-events:none}
+  .rule{display:flex;align-items:center;gap:11px;color:var(--gold);margin-bottom:22px}.rule::before{content:"";width:44px;height:1px;background:linear-gradient(90deg,#e6cb8e30,#e6cb8ecc)}.rule::after{content:"✦";font:13px Georgia}
+  h1{font:500 clamp(41px,5.2vw,86px)/1.11 Georgia,"Songti SC","SimSun",serif;letter-spacing:.035em;margin:0;text-wrap:nowrap;text-shadow:0 3px 30px #02120bb0}h1 span{display:block;color:#e7c57f} .greeting{margin:19px 0 0;font:italic clamp(22px,2.5vw,36px)/1.15 Georgia,serif;color:#dfcb9e}
+  .controls{position:absolute;left:clamp(49px,7.35vw,143px);top:calc(46% + clamp(108px,11.6vw,182px));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{min-height:42px;padding:0 15px;border:1px solid #e7d19753;background:#152a23c9;color:#f6e8c9;border-radius:4px;font:500 12px/1 "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:.06em;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}button:hover{border-color:#edcd91c0;background:#284236}button:active{transform:translateY(1px)}button:focus-visible{outline:2px solid #f4d692;outline-offset:3px}button.primary{background:#e8cc92;color:#18271d;border-color:#e8cc92}button.primary:hover{background:#f8dfad}.button-icon{display:inline-block;margin-right:7px;font:15px/1 Georgia;vertical-align:-1px}
+  .hint{position:absolute;right:51px;bottom:40px;font-size:11px;letter-spacing:.10em;color:var(--muted);pointer-events:none}.status{position:absolute;left:52px;bottom:40px;margin:0;color:#f4dcac;font-size:12px}.status:empty{display:none}.mobile-hint{display:none}
+  @media(max-width:780px) and (min-aspect-ratio:1/1){.copy{left:45px}h1{font-size:clamp(34px,5.9vw,49px)}.greeting{font-size:23px}.controls{left:45px;top:calc(46% + 111px)}}
+  @media(max-aspect-ratio:1/1){.stage{min-height:500px;background:radial-gradient(ellipse at 50% 56%,#244939 0%,#112c23 44%,#081b15 76%,#061511 100%)}.frame{inset:11px}.label{top:29px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px}.label-icon{font-size:15px}.copy{left:50%;top:clamp(83px,13.3vh,122px);transform:translateX(-50%);max-width:none;text-align:center}.rule{display:none}h1{font-size:clamp(31px,7.55vw,55px);letter-spacing:.025em}h1 span{display:inline}.greeting{font-size:clamp(19px,4.5vw,27px);margin:7px 0 0}.controls{top:auto;bottom:49px;left:50%;width:max-content;max-width:calc(100% - 32px);transform:translateX(-50%);justify-content:center;gap:6px}button{min-height:36px;padding:0 10px;font-size:11px}.button-icon{margin-right:4px}.hint{right:auto;left:50%;bottom:26px;transform:translateX(-50%);white-space:nowrap;font-size:10px}.desktop-hint{display:none}.mobile-hint{display:inline}.status{left:50%;bottom:107px;transform:translateX(-50%);width:90%;text-align:center}}
+  @media(max-aspect-ratio:1/1) and (max-height:650px){.label{top:23px}.copy{top:60px}.controls{bottom:39px}.hint{bottom:21px}.status{bottom:82px}}
+  @media(max-height:530px) and (min-aspect-ratio:1/1){.label{top:33px;left:39px}.copy{top:43%}.controls{top:calc(43% + 108px)}.hint{bottom:29px}}
+  @media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main class="stage" aria-label="交互式圣诞贺卡">
+  <canvas id="scene" tabindex="0" aria-label="三维圣诞树。拖动旋转，滚轮或双指缩放。也可以用方向键旋转，用加、减键缩放。"></canvas>
+  <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="label"><span class="label-icon" aria-hidden="true">✧</span>圣诞夜</div>
+  <header class="copy"><div class="rule" aria-hidden="true"></div><h1>今夜，<span>星光落满枝头</span></h1><p class="greeting" lang="en">Merry Christmas</p></header>
+  <div class="controls">
+    <button type="button" class="primary" id="replay"><span class="button-icon" aria-hidden="true">✦</span>点亮圣诞树</button>
+    <button type="button" id="pause" aria-pressed="false">暂停动画</button>
+    <button type="button" id="reset">重置视角</button>
+  </div>
+  <div class="hint"><span class="desktop-hint">拖动旋转　/　滚轮缩放</span><span class="mobile-hint">拖动旋转　/　双指缩放</span></div>
+  <p class="status" id="status" role="status"></p>
+</main>
+<script>
+(() => {
+'use strict';
+const canvas = document.getElementById('scene');
+const status = document.getElementById('status');
+const replay = document.getElementById('replay');
+const pause = document.getElementById('pause');
+const reset = document.getElementById('reset');
+const gl = canvas.getContext('webgl', {alpha:true, antialias:true, premultipliedAlpha:false});
+if (!gl) {
+  status.textContent = '此浏览器无法启动 WebGL，请用开启了硬件加速的浏览器打开。';
+  document.querySelector('.controls').hidden = true;
+  return;
+}
+const TAU = Math.PI * 2;
+const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
+const mix = (a,b,t) => a+(b-a)*t;
+const add = (a,b) => [a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul = (a,s) => [a[0]*s,a[1]*s,a[2]*s];
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit = v => mul(v,1/(Math.hypot(...v)||1));
+const lerp = (a,b,t) => add(mul(a,1-t),mul(b,t));
+const polar = (r,y,a) => [r*Math.cos(a), y, r*Math.sin(a)];
+let seed = 492912;
+const rand = () => { seed ^= seed<<13; seed ^= seed>>>17; seed ^= seed<<5; return (seed>>>0)/4294967296; };
+const range = (a,b) => mix(a,b,rand());
+const rgb = hex => [hex>>16,(hex>>8)&255,hex&255].map(c=>c/255);
+const pick = xs => xs[Math.floor(rand()*xs.length)];
+
+function program(vs,fs) {
+  function shader(type,source) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s,source); gl.compileShader(s);
+    if (!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const p = gl.createProgram();
+  const vert = shader(gl.VERTEX_SHADER,vs), frag = shader(gl.FRAGMENT_SHADER,fs);
+  gl.attachShader(p,vert); gl.attachShader(p,frag); gl.linkProgram(p);
+  gl.deleteShader(vert); gl.deleteShader(frag);
+  if (!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+
+const meshProgram = program(`
+attribute vec3 aPosition,aNormal,aColor;
+attribute float aMaterial;
+uniform mat4 uView;
+varying vec3 vPosition,vNormal,vColor;
+varying float vMaterial;
+void main(){vPosition=aPosition;vNormal=aNormal;vColor=aColor;vMaterial=aMaterial;gl_Position=uView*vec4(aPosition,1.);}
+`, `
+precision mediump float;
+varying vec3 vPosition,vNormal,vColor;
+varying float vMaterial;
+uniform vec3 uEye;
+uniform float uReveal,uTime;
+float squared(float x){return x*x;}
+void main(){
+  if(vMaterial>7.5){
+    float r=length(vPosition.xz);
+    float edge=1.-smoothstep(2.25,5.3,r);
+    float light=exp(-r*r*.22);
+    float rings=pow(.5+.5*sin(r*48.),19.)*.045;
+    float shadow=smoothstep(.75,2.66,r);
+    vec3 c=mix(vec3(.035,.088,.073),vec3(.18,.26,.18),light)*(.63+.38*shadow);
+    gl_FragColor=vec4(c+rings*vec3(.8,.68,.4),edge*.82);return;
+  }
+  vec3 n=normalize(vNormal), v=normalize(uEye-vPosition);
+  vec3 key=normalize(vec3(-.49,.77,.53)), rim=normalize(vec3(.66,.4,-.64));
+  float top=max(n.y,0.);
+  float lit=max(dot(n,key),0.), back=max(dot(n,rim),0.);
+  float fres=pow(1.-clamp(abs(dot(n,v)),0.,1.),3.);
+  vec3 h=normalize(key+v);
+  float spec=pow(max(0.,dot(n,h)),30.);
+  vec3 r=reflect(-v,n);
+  float panel=exp(-squared((r.x+.49)/.34)-squared((r.y-.57)/.46));
+  float strip=exp(-squared((r.x-.34)/.105))*(.25+.75*smoothstep(-.5,.54,r.y));
+  float wide=exp(-squared((r.y+.28)/.5))*.2;
+  float glow=1.-smoothstep(uReveal-.33,uReveal+.05,vPosition.y);
+  vec3 c=vColor*(.54+.43*lit+.27*top+.11*back);
+  if(vMaterial<.5){
+    float outside=smoothstep(.24,1.1,length(vPosition.xz)+vPosition.y*.075);
+    c=vColor*(.49+.45*lit+.25*top+.23*outside);
+    c+=vec3(.09,.16,.10)*back*.33+vec3(.09,.07,.025)*glow*outside*.18;
+  }else if(vMaterial<1.5){
+    c=vColor*(.63+.32*top+.25*lit)+vec3(.09,.14,.17)*back;
+  }else if(vMaterial<2.5){
+    c=vColor*(.51+.31*lit+.15*top+.38*wide+.48*panel)+vec3(.96,.88,.7)*(.42*panel+.50*strip+.23*spec)+vColor*fres*.16;
+  }else if(vMaterial<3.5){
+    c=vColor*(.57+.5*lit+.21*top+.44*panel+.31*strip)+vec3(.32,.25,.13)*(.21*spec+.22*fres);
+  }else if(vMaterial<4.5){
+    c=vColor*(.33+.54*lit+.35*top+.18*back+.23*panel)+vec3(.24,.20,.13)*spec*.30;
+  }else if(vMaterial<5.5){
+    c=vColor*(.62+.35*lit+.28*panel+.19*strip+glow*(.29+.09*sin(uTime*2.1)))+vec3(.31,.22,.10)*spec;
+  }else if(vMaterial<6.5){
+    c=vColor*(.25+1.30*glow)+vec3(.64,.42,.19)*glow*.36;
+  }
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);
+}`);
+
+const pointProgram = program(`
+attribute vec3 aPosition,aColor;
+attribute vec4 aInfo;
+uniform mat4 uView;
+uniform float uTime,uReveal,uScale,uSnow;
+uniform vec2 uRange;
+varying vec3 vColor;
+varying vec3 vInfo;
+void main(){
+  vec3 p=aPosition;
+  float type=aInfo.w, phase=aInfo.y, speed=aInfo.z;
+  float alpha=1.;
+  if(type<.5){
+    alpha=(1.-smoothstep(uReveal-.22,uReveal+.09,p.y))*(.7+.3*sin(uTime*(1.3+speed)+phase));
+  }else if(type<1.5){
+    p.y=.04+mod(aPosition.y-uTime*speed,8.9);
+    p.x+=.27*sin(uTime*.65+phase)+.12*sin(uTime*1.28+phase);
+    p.z+=.21*cos(uTime*.56+phase);
+    alpha=uSnow*smoothstep(.04,.6,p.y)*(1.-smoothstep(7.9,8.8,p.y))*(.65+.35*sin(uTime*.53+phase));
+  }else if(type<2.5){
+    float t=mod(p.y+uTime*speed,1.);
+    float angle=phase+uTime*.49;
+    float radius=mix(2.66,.47,t);
+    p=vec3(radius*cos(angle),.61+5.8*t,radius*sin(angle));
+    alpha=smoothstep(0.,.15,t)*(1.-smoothstep(.82,1.,t))*(.6+.4*sin(phase+uTime*2.));
+    alpha*=1.-smoothstep(uReveal-.18,uReveal+.12,p.y);
+  }else if(type<3.5){
+    alpha=smoothstep(5.92,6.7,uReveal)*(.84+.16*sin(uTime*1.7+phase));
+  }else{
+    alpha=.24+.16*sin(uTime*.61+phase);
+  }
+  gl_Position=uView*vec4(p,1.);
+  gl_PointSize=clamp(aInfo.x*uScale*(12./max(3.,gl_Position.w)),uRange.x,uRange.y);
+  vColor=aColor;vInfo=vec3(alpha,type,phase);
+}`, `
+precision mediump float;
+varying vec3 vColor,vInfo;
+void main(){
+  vec2 p=(gl_PointCoord-.5)*2.;
+  float d=length(p),type=vInfo.y;
+  if(d>1.) discard;
+  float f=1.-smoothstep(.70,1.,d);
+  if(type<.5){f*=.62*exp(-d*d*6.5)+.38*exp(-d*d*75.);}
+  else if(type<1.5){f*=.65*exp(-d*d*3.8)+.35*exp(-d*d*16.);}
+  else if(type<2.5){
+    float crossLight=max(exp(-abs(p.x)*26.-abs(p.y)*4.5),exp(-abs(p.y)*26.-abs(p.x)*4.5));
+    f*=.45*exp(-d*d*6.)+.55*crossLight;
+  }else if(type<3.5){
+    float beam=max(exp(-abs(p.x)*44.-abs(p.y)*5.),exp(-abs(p.y)*44.-abs(p.x)*6.));
+    f*=.57*exp(-d*d*8.)+.43*beam;
+  }else{f*=exp(-d*d*3.7);}
+  gl_FragColor=vec4(vColor,f*vInfo.x);
+}`);
+
+let vertices=[];
+const pointData=[];
+const maxPointSize=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
+function vertex(p,n,c,m) { vertices.push(...p,...n,...c,m); }
+function tri(a,b,c,color,material,normals) {
+  const n=normals||Array(3).fill(unit(cross(sub(b,a),sub(c,a))));
+  vertex(a,n[0],color,material);vertex(b,n[1],color,material);vertex(c,n[2],color,material);
+}
+function quad(a,b,c,d,col,m,n) {
+  const nn=n?Array(3).fill(n):undefined;
+  tri(a,b,c,col,m,nn);tri(a,c,d,col,m,nn);
+}
+function surface(fn,nu,nv,color,mat,reverse=false) {
+  const grid=[];
+  for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++){
+    const u=i/nu,v=j/nv,e=.0006;
+    const p=fn(u,v);
+    const du=sub(fn(u+e,v),fn(u-e,v)),dv=sub(fn(u,v+e),fn(u,v-e));
+    const n=mul(unit(cross(du,dv)),reverse?-1:1);
+    grid.push([p,n]);
+  }
+  for(let j=0;j<nv;j++) for(let i=0;i<nu;i++){
+    const k=j*(nu+1)+i;
+    const a=grid[k],b=grid[k+1],c=grid[k+nu+2],d=grid[k+nu+1];
+    const col=typeof color==='function'?color((i+.5)/nu,(j+.5)/nv):color;
+    tri(a[0],b[0],c[0],col,mat,[a[1],b[1],c[1]]);
+    tri(a[0],c[0],d[0],col,mat,[a[1],c[1],d[1]]);
+  }
+}
+function tube(fn,r,segments,sides,col,m) {
+  surface((u,v)=>{
+    const p=fn(u),axis=unit(sub(fn(u+.001),fn(u-.001)));
+    const basis=unit(cross(Math.abs(axis[1])>.91?[1,0,0]:[0,1,0],axis));
+    const binormal=cross(axis,basis), a=v*TAU;
+    const radius=typeof r==='function'?r(u):r;
+    return add(p,mul(add(mul(basis,Math.cos(a)),mul(binormal,Math.sin(a))),radius));
+  },segments,sides,col,m,true);
+}
+function bezier(a,b,c,d,t){const s=1-t;return add(add(mul(a,s*s*s),mul(b,3*s*s*t)),add(mul(c,3*s*t*t),mul(d,t*t*t)));}
+function box(p,size,col,m,angle=0) {
+  const [x,y,z]=size.map(v=>v*.5),c=Math.cos(angle),s=Math.sin(angle);
+  const offset=(a,b,d)=>add(p,[a*c-d*s,b,a*s+d*c]);
+  const a=offset(-x,-y,-z),b=offset(x,-y,-z),d=offset(-x,-y,z),e=offset(-x,y,-z);
+  const f=offset(x,y,-z),g=offset(x,y,z),h=offset(-x,y,z),q=offset(x,-y,z);
+  quad(a,b,f,e,col,m);quad(q,d,h,g,col,m);quad(d,a,e,h,col,m);quad(b,q,g,f,col,m);quad(e,f,g,h,col,m);quad(d,q,b,a,col,m);
+  // Winding of the six faces above points inward, so flip their lighting normals.
+  for(let i=vertices.length-360;i<vertices.length;i+=10){vertices[i+3]*=-1;vertices[i+4]*=-1;vertices[i+5]*=-1;}
+}
+function cylinder(r1,r2,y1,y2,col,mat,segments=96){
+  surface((u,v)=>polar(mix(r1,r2,v),mix(y1,y2,v),u*TAU),segments,1,col,mat,true);
+  for(let i=0;i<segments;i++){
+    tri([0,y2,0],polar(r2,y2,(i+1)*TAU/segments),polar(r2,y2,i*TAU/segments),col,mat,[[0,1,0],[0,1,0],[0,1,0]]);
+  }
+}
+function point(p,color,size,phase,speed,type){pointData.push(...p,...color,size,phase,speed,type);}
+
+// Velvet plinth, a soft pool of light on the floor, and etched brass rings.
+quad([-7,-.023,7],[7,-.023,7],[7,-.023,-7],[-7,-.023,-7],rgb(0x1b3225),8,[0,1,0]);
+const groundCount=vertices.length/10;
+cylinder(2.32,2.42,.002,.083,rgb(0x10251e),4);
+cylinder(2.42,2.42,.084,.123,rgb(0x9b7748),3);
+cylinder(2.42,2.35,.123,.183,rgb(0x2c473b),4);
+cylinder(2.35,2.29,.183,.215,rgb(0x536152),4);
+for(const [r,y,w] of [[2.405,.099,.009],[2.365,.164,.008],[2.25,.217,.008],[2.13,.218,.005],[2.73,.002,.006],[2.97,.002,.004]]){
+  tube(t=>polar(r,y,TAU*t),w,140,5,rgb(r>2.5?0x867451:0xd6af73),3);
+}
+for(let i=0;i<96;i++){
+  const a=i*TAU/96,r=2.745,l=i%4===0?.092:.031;
+  quad(polar(r,.004,a-.002),polar(r+l,.004,a-.002),polar(r+l,.004,a+.002),polar(r,.004,a+.002),rgb(0x8f7955),4,[0,1,0]);
+}
+cylinder(.215,.10,.22,5.98,rgb(0x68442e),4,15);
+
+// Each branch forks into tapered twigs with individually modelled pine needles.
+const foliage=[0x245c41,0x2b6b4b,0x367957,0x40815b,0x22513b,0x397154,0x4b865f].map(rgb);
+const frost=[0xa0b4ad,0xc6d2c1,0xb1cabe,0x809e93,0xe1e3ce].map(rgb);
+const bark=rgb(0x3c533c);
+const profile = y => 2.20*Math.pow(clamp((6.12-y)/5.30,0,1.075),.91)+.055;
+function needles(fn, count, length, color, frosty, strength) {
+  for(let i=0;i<count;i++){
+    const t=clamp((i+.45)/count+range(-.017,.017),0,1);
+    const root=fn(t), axis=unit(sub(fn(t+.015),fn(t-.015)));
+    const side=unit(cross([0,1,0],axis)), up=unit(cross(axis,side));
+    const a=i*2.39996+range(-.5,.5), facing=add(mul(side,Math.cos(a)),mul(up,Math.sin(a)));
+    const lengthHere=length*range(.53,1.36)*(1-.51*t);
+    const end=add(root,mul(add(mul(facing,.83),mul(axis,range(.52,.93))),lengthHere));
+    const mid=add(lerp(root,end,.37),[0,lengthHere*.12,0]);
+    const width=mul(unit(cross(axis,facing)),lengthHere*range(.086,.145));
+    const snow=frosty&&Math.sin(a)>.26&&rand()<strength;
+    const shade=snow?range(.82,1.02):range(.73,1.19);
+    const c=mul(snow?pick(frost):color,shade);
+    const normal=unit(add(mul(facing,.57),[.02,.87,0]));
+    const l=add(mid,width),r=sub(mid,width),n=[normal,normal,normal];
+    tri(root,l,r,mul(c,.77),snow?1:0,n);tri(l,end,r,c,snow?1:0,n);
+  }
+}
+for(let row=0;row<27;row++){
+  const y=.84+row*.195, spread=profile(y), count=Math.round(mix(14,5,row/26));
+  for(let i=0;i<count;i++){
+    const a=TAU*(i/count+row*.381966)+range(-.10,.10), r=spread*range(.84,1.14);
+    const hang=range(.16,.32)*(r/2+.29), tipY=y+range(-.10,.085);
+    const main=t=>bezier(polar(.025,y+.23,a),polar(r*.33,y+.11,a-.085),polar(r*.75,tipY-hang,a),polar(r,tipY+.08,a),t);
+    tube(main,t=>mix(.027,.003,t)*Math.min(1.2,r+.35),7,4,bark,4);
+    const snow=rand()<.68;
+    const color=pick(foliage);
+    const levels=r>.95?8:r>.47?7:5;
+    for(let j=0;j<levels;j++){
+      const t=.24+j/levels*.70;
+      const root=main(t);
+      for(const dir of [-1,1]){
+        const size=clamp(r*(.34-.19*t)*range(.62,1.22),.073,.49);
+        const heading=a+dir*range(.47,1.34);
+        const tip=add(root,polar(size,range(-.069,.10)*Math.sqrt(r),heading));
+        const twig=s=>bezier(root,lerp(root,tip,.30),add(lerp(root,tip,.65),[0,-size*.17,0]),tip,s);
+        tube(twig,s=>mix(.008,.0018,s),3,3,bark,4);
+        needles(twig,r>.58?19:14,clamp(r*.094,.073,.19)*range(.79,1.17),color,snow&&j>=levels*.40,.42);
+      }
+    }
+    needles(main,45,clamp(r*.118,.079,.232),color,snow,.30);
+  }
+}
+
+// The brocade ribbon curls down the tree with two raised gold seams.
+function ribbon(u,v){
+  const a=.65+u*TAU*3.65;
+  const y=5.81-4.70*u+.129*Math.sin(a+.4)+.047*Math.sin(a*2.0);
+  const offset=v-.5, width=(.16+.125*u)*(.87+.13*Math.sin(a*.83+1.2));
+  const r=profile(y)*1.052+.072+.064*Math.sin(a*.69)**2+.050*Math.cos(offset*Math.PI);
+  return polar(r+.075*offset*Math.sin(a+1),y+offset*width,a+offset*.089*Math.cos(a));
+}
+const silk=rgb(0xc48e4f),gold=rgb(0xe6b969), paleGold=rgb(0xf1d494);
+surface(ribbon,470,12,(u,v)=>{
+  const weave=.88+.075*Math.sin(u*TAU*79)+.047*Math.cos(v*TAU*3);
+  return mul(silk,weave*(.94+.17*Math.sin(v*Math.PI)));
+},3,true);
+for(const edge of [0,1]) tube(t=>ribbon(t,edge),.0095,450,5,paleGold,3);
+for(let i=2;i<187;i++){
+  const u=i/188;
+  for(const v of [.115,.885]){
+    const p=ribbon(u,v),a=.65+u*TAU*3.65;
+    const n=polar(1,0,a);
+    const q=add(p,mul(n,.012));
+    const tangent=polar(.012,0,a+Math.PI/2);
+    tri(add(q,tangent),add(q,[0,.009,0]),sub(q,tangent),paleGold,3,[n,n,n]);
+  }
+}
+
+function ornament(p,s,col,style,angle){
+  const shape=(u,v)=>{
+    const a=u*TAU+angle, b=clamp(v,0,1)*Math.PI;
+    const flutes=style===1?1+.078*Math.cos(a*12):1;
+    const slender=style===2?1.37:style===1?1.12:1;
+    const r=s*Math.sin(b)*flutes*(style===2?.71+.40*Math.sin(b*.8):1);
+    return add(p,polar(r,s*Math.cos(b)*slender,a));
+  };
+  surface(shape,style===1?36:24,14,col,2);
+  const top=s*(style===2?1.37:style===1?1.12:1);
+  if(style===0){
+    for(const b of [.404,.46,.55,.60]) tube(t=>{
+      const a=t*TAU;
+      return shape(t,b+.028*Math.sin(a*6+angle));
+    },s*.019,66,4,paleGold,3);
+  }else if(style===2){
+    for(let j=0;j<6;j++) tube(t=>shape(j/6+.10*t,.18+t*.65),s*.025,18,4,paleGold,3);
+  }
+  const cap=add(p,[0,top-.006,0]);
+  surface((u,v)=>add(cap,polar(s*(.23+.028*Math.cos(u*TAU*12)),v*s*.24,u*TAU)),24,1,gold,3,true);
+  tube(t=>add(cap,[Math.cos(t*TAU)*s*.13,s*(.32+.13*Math.sin(t*TAU)),0]),s*.037,18,4,paleGold,3);
+  tube(t=>add(cap,[.015*t,s*.41+.127*t,.012*t]),.0037,2,4,gold,3);
+}
+const glass=[0xc53946,0xa42035,0xb9d2c0,0xe4a849,0xe9d0a2,0x449a81,0xa62b38].map(rgb);
+for(let row=0;row<10;row++){
+  const y=.80+row*.492;
+  const count=Math.round(mix(13,5,row/9));
+  for(let j=0;j<count;j++){
+    const a=j/count*TAU+row*1.96+range(-.12,.12);
+    const height=y+range(-.085,.14),s=range(.091,.169)*(1-.26*row/9);
+    ornament(polar(profile(height)*range(.96,1.07)+s*.30,height,a),s,glass[(row*3+j)%glass.length],(j+row*2)%3,a);
+  }
+}
+
+// Copper wiring and bulbs follow several independent strands between the boughs.
+const bulbColors=[0xffd177,0xffe7aa,0xffb95e,0xffedcb,0xccede0].map(rgb);
+for(let band=0;band<9;band++){
+  const y=.93+band*.527,count=Math.round(mix(37,15,band/8));
+  const line=t=>{
+    const a=t*TAU+band*.74;
+    const h=y+.117*Math.sin(a*3+band)+.052*Math.cos(a*5);
+    return polar(profile(h)*1.005+.076+.063*Math.cos(a*4+band),h,a);
+  };
+  tube(line,.0038,96,4,rgb(0x3b5946),4);
+  for(let i=0;i<count;i++){
+    const t=(i+range(-.18,.18))/count,p=line(t),col=pick(bulbColors);
+    const a=t*TAU+band*.74;
+    const bulb=add(p,polar(.026,.027,a));
+    surface((u,v)=>add(bulb,polar(.017*Math.sin(v*Math.PI),.031*Math.cos(v*Math.PI),u*TAU)),7,5,col,6);
+    point(bulb,col,range(18,33),range(0,TAU),range(.2,1.15),0);
+  }
+}
+
+// Faceted, double-sided five-point star with an inset polished bevel.
+const starY=6.35,starAngle=.08;
+function starOffset(x,y,z){return [x*Math.cos(starAngle)+z*Math.sin(starAngle),y+starY,-x*Math.sin(starAngle)+z*Math.cos(starAngle)];}
+const outline=Array.from({length:10},(_,i)=>{
+  const a=Math.PI/2+i*TAU/10,r=i%2===0?.54:.234;
+  return [Math.cos(a)*r,Math.sin(a)*r];
+});
+for(const side of [-1,1]){
+  const center=starOffset(0,0,side*.142);
+  for(let i=0;i<10;i++){
+    const [x,y]=outline[i],[xx,yy]=outline[(i+1)%10];
+    const a=starOffset(x,y,side*.042),b=starOffset(xx,yy,side*.042);
+    const c=starOffset(x*.89,y*.89,side*.066),d=starOffset(xx*.89,yy*.89,side*.066);
+    if(side>0){tri(center,c,d,rgb(i%2===0?0xe9b052:0xffdc88),5);quad(a,b,d,c,paleGold,5);}
+    else{tri(center,d,c,rgb(i%2===0?0xe9b052:0xffdc88),5);quad(b,a,c,d,paleGold,5);}
+    if(side>0)quad(a,starOffset(x,y,-.042),starOffset(xx,yy,-.042),b,gold,3);
+  }
+}
+tube(t=>[.018*Math.sin(t*TAU*3),5.85+t*.37,.018*Math.cos(t*TAU*3)],.021,24,6,gold,3);
+point([0,starY+.052,.18],rgb(0xffc864),148,.8,0,3);
+point([0,starY+.052,-.18],rgb(0xffd073),137,1.2,0,3);
+point([0,starY+.54,.02],rgb(0xffe2a4),61,1.6,0,3);
+
+function gift(x,z,w,h,d,a,paper,ribbonColor){
+  const base=.225,ca=Math.cos(a),sa=Math.sin(a);
+  const local=(x,y,z)=>[x*ca-z*sa,y,x*sa+z*ca];
+  const center=[x,base+h/2,z];
+  const top=base+h;
+  const col=rgb(paper),lace=rgb(ribbonColor),edge=mul(lace,.72);
+  const at=(dx,y,dz)=>add([x,y,z],local(dx,0,dz));
+  box(center,[w,h,d],col,4,a);
+  box([x,top-.035,z],[w*1.027,.078,d*1.029],mul(col,1.10),4,a);
+  const band=Math.min(w,d)*.161;
+  box([x,top+.009,z],[w*1.034,.008,band],lace,3,a);
+  box([x,top+.013,z],[band,.008,d*1.036],lace,3,a);
+  for(const sign of [-1,1]){
+    box(at(w*.515*sign,base+h/2,0),[.007,h,band],lace,3,a);
+    box(at(0,base+h/2,d*.517*sign),[band,h,.007],lace,3,a);
+    surface((u,v)=>{
+      const loop=Math.sin(u*Math.PI), q=v-.5;
+      return at(sign*w*.38*loop,top+.029+h*.32*Math.sin(u*TAU*.51)+q*.032,w*.085*Math.sin(u*TAU)+q*band*.63);
+    },32,5,lace,3,sign<0);
+    tube(t=>at(sign*w*.38*Math.sin(t*Math.PI),top+.025+h*.32*Math.sin(t*TAU*.51),w*.085*Math.sin(t*TAU)+band*.315),.006,27,4,edge,3);
+    surface((u,v)=>at(sign*u*w*.25+(v-.5)*band*.65,top+.020+.04*Math.sin(u*3.9),d*.31*u),12,4,lace,3);
+  }
+  box([x,top+.040,z],[band*.73,.045,band*.81],lace,3,a);
+  for(let i=0;i<30;i++){
+    const fx=range(-.44,.44)*w,fy=base+range(.085,.86)*h;
+    if(Math.abs(fx)<band*.60) continue;
+    const delta=range(.004,.015),f=d*.521;
+    quad(at(fx-delta,fy,f),at(fx,fy+delta,f),at(fx+delta,fy,f),at(fx,fy-delta,f),mul(lace,.79),4,local(0,0,1));
+  }
+}
+gift(-1.48,1.12,.66,.47,.53,-.31,0x9f263d,0xe2b883);
+gift(-.79,1.81,.63,.36,.42,.16,0xdac4a0,0xa5323c);
+gift(-.22,1.51,.47,.26,.42,-.23,0x346751,0xe5ba7a);
+gift(.72,1.72,.61,.46,.52,.31,0xab273c,0xeaca8e);
+gift(1.41,1.02,.65,.34,.56,-.40,0xe0cfb2,0xac394c);
+gift(1.83,.52,.41,.31,.38,.28,0x367c63,0xedc387);
+gift(-1.55,-.69,.61,.42,.46,-.66,0xd0b183,0x9b303f);
+gift(.98,-1.49,.62,.36,.58,.43,0xa82d43,0xe8c287);
+gift(-.34,-1.87,.59,.34,.47,-.15,0x38664e,0xe5c084);
+
+for(let i=0;i<335;i++){
+  const p=polar(range(2.0,13.4),range(.09,8.8),range(0,TAU));
+  point(p,pick([rgb(0xe5e6c7),rgb(0xb8d5c9),rgb(0xfbedd0)]),range(1.2,5.2)*(i%30===0?1.65:1),range(0,TAU),range(.18,.69),1);
+}
+for(let i=0;i<49;i++) point([0,rand(),0],pick(bulbColors),range(5.2,19),range(0,TAU),range(.075,.135),2);
+for(let i=0;i<230;i++){
+  point(polar(range(6,16),range(1,11),range(0,TAU)),rgb(0xf3d69c),range(1.0,3.3),range(0,TAU),0,4);
+}
+
+function bindData(p,data,stride,attributes) {
+  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  const format=attributes.map(([name,size,offset])=>[gl.getAttribLocation(p,name),size,offset]);
+  return ()=>{
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    // The shader programs use different attribute layouts.
+    for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);
+    for(const [loc,size,offset] of format){
+      gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,stride*4,offset*4);
+    }
+  };
+}
+const meshCount=vertices.length/10;
+const bindMeshes=bindData(meshProgram,vertices,10,[['aPosition',3,0],['aNormal',3,3],['aColor',3,6],['aMaterial',1,9]]);
+vertices=[];
+const pointCount=pointData.length/10;
+const bindPoints=bindData(pointProgram,pointData,10,[['aPosition',3,0],['aColor',3,3],['aInfo',4,6]]);
+const uniforms=(p,keys)=>Object.fromEntries(keys.map(key=>[key,gl.getUniformLocation(p,key)]));
+const meshU=uniforms(meshProgram,['uView','uEye','uTime','uReveal']);
+const pointU=uniforms(pointProgram,['uView','uTime','uReveal','uScale','uRange','uSnow']);
+const multiply = (a,b) => {
+  const m=new Float32Array(16);
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++) for(let k=0;k<4;k++)m[j*4+i]+=a[k*4+i]*b[j*4+k];
+  return m;
+};
+function camera(eye,target,aspect,offsetX,offsetY){
+  const z=unit(sub(eye,target)), x=unit(cross([0,1,0],z)), y=cross(z,x);
+  const view=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];
+  const f=1/Math.tan(38*Math.PI/360),near=.08,far=62;
+  const proj=[f/aspect,0,0,0,0,f,0,0,-offsetX,-offsetY,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
+  return multiply(proj,view);
+}
+
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let paused=reduced, canvasWidth=1,canvasHeight=1,pixelRatio=1,renderNeeded=true;
+let targetAngle=.22,angle=.22,targetTilt=.105,tilt=.105,targetZoom=1,zoom=1;
+let orbit=0, idle=0, time=0, ignition=reduced?3.4:0, previous=performance.now();
+const pointers=new Map();
+function setPaused(state){paused=state;renderNeeded=true;pause.setAttribute('aria-pressed',String(state));pause.textContent=state?'播放动画':'暂停动画';}
+setPaused(paused);
+function resize(){
+  const r=canvas.getBoundingClientRect();
+  canvasWidth=Math.max(1,r.width);canvasHeight=Math.max(1,r.height);
+  pixelRatio=Math.min(devicePixelRatio||1,1.65,Math.sqrt(2650000/(canvasWidth*canvasHeight)));
+  canvas.width=Math.max(1,Math.round(canvasWidth*pixelRatio));canvas.height=Math.max(1,Math.round(canvasHeight*pixelRatio));
+  gl.viewport(0,0,canvas.width,canvas.height);
+  renderNeeded=true;
+}
+window.addEventListener('resize',resize);resize();
+function zoomBy(ratio){targetZoom=clamp(targetZoom*ratio,.68,1.58);idle=0;}
+function resetView(){
+  targetAngle=.22;targetTilt=.105;targetZoom=1;orbit=0;idle=0;renderNeeded=true;
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);idle=0;
+});
+canvas.addEventListener('pointermove',e=>{
+  const old=pointers.get(e.pointerId);if(!old)return;
+  const next=[e.clientX,e.clientY];
+  if(pointers.size===1){
+    targetAngle-=(next[0]-old[0])*.009;
+    targetTilt=clamp(targetTilt+(next[1]-old[1])*.005,-.21,.70);
+  }else if(pointers.size===2){
+    const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];
+    const start=Math.hypot(old[0]-other[0],old[1]-other[1]);
+    const end=Math.hypot(next[0]-other[0],next[1]-other[1]);
+    if(start>5)zoomBy(end/start);
+  }
+  pointers.set(e.pointerId,next);idle=0;
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>pointers.delete(e.pointerId));
+canvas.addEventListener('wheel',e=>{e.preventDefault();const unit=e.deltaMode===1?16:e.deltaMode===2?canvasHeight:1;zoomBy(Math.exp(-e.deltaY*unit*.0011));},{passive:false});
+canvas.addEventListener('keydown',e=>{
+  switch(e.key){
+    case 'ArrowLeft':targetAngle-=.18;break;
+    case 'ArrowRight':targetAngle+=.18;break;
+    case 'ArrowUp':targetTilt=clamp(targetTilt+.10,-.21,.70);break;
+    case 'ArrowDown':targetTilt=clamp(targetTilt-.10,-.21,.70);break;
+    case '+':case '=':zoomBy(1.12);break;
+    case '-':zoomBy(1/1.12);break;
+    case '0':resetView();break;
+    default:return;
+  }
+  idle=0;e.preventDefault();
+});
+replay.addEventListener('click',()=>{ignition=0;setPaused(false);});
+pause.addEventListener('click',()=>setPaused(!paused));
+reset.addEventListener('click',resetView);
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();status.textContent='绘图连接已中断，正在等待恢复。';});
+canvas.addEventListener('webglcontextrestored',()=>location.reload());
+
+function draw(now){
+  requestAnimationFrame(draw);
+  if(gl.isContextLost())return;
+  const dt=clamp((now-previous)/1000,0,.12);previous=now;
+  const moving=Math.max(Math.abs(targetAngle-angle),Math.abs(targetTilt-tilt),Math.abs(targetZoom-zoom))>.0001;
+  if(paused&&!renderNeeded&&!moving)return;
+  renderNeeded=false;
+  if(!paused){
+    time+=dt;ignition=Math.min(ignition+dt,4);
+    if(!pointers.size)idle+=dt;
+    if(idle>2.8&&!reduced)orbit+=dt*.089*(1-Math.exp(-(idle-2.8)*.6));
+  }
+  const smoothing=1-Math.exp(-dt*12);
+  angle=mix(angle,targetAngle,smoothing);tilt=mix(tilt,targetTilt,smoothing);zoom=mix(zoom,targetZoom,smoothing);
+  const aspect=canvasWidth/canvasHeight,portrait=aspect<=1;
+  const target=[0,3.30,0];
+  const portraitFit=(canvasHeight<660?1.16:1.12)*Math.max(1,.53/aspect);
+  const distance=(portrait?13.5*portraitFit:13.02)/zoom;
+  const azimuth=Math.PI/2+angle+orbit;
+  const eye=add(target,polar(distance*Math.cos(tilt),distance*Math.sin(tilt),azimuth));
+  const view=camera(eye,target,aspect,portrait?0:clamp(.39+(aspect-1.42)*.12,.35,.44),portrait?-.135:.019);
+  const reveal=-.12+7.7*Math.pow(clamp(ignition/3.25,0,1),.81);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  gl.useProgram(meshProgram);bindMeshes();
+  gl.uniformMatrix4fv(meshU.uView,false,view);gl.uniform3fv(meshU.uEye,eye);gl.uniform1f(meshU.uReveal,reveal);gl.uniform1f(meshU.uTime,time);
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.drawArrays(gl.TRIANGLES,0,groundCount);
+  gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,groundCount,meshCount-groundCount);
+  gl.useProgram(pointProgram);bindPoints();gl.enable(gl.BLEND);
+  gl.depthMask(false);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniformMatrix4fv(pointU.uView,false,view);gl.uniform1f(pointU.uTime,time);gl.uniform1f(pointU.uReveal,reveal);
+  gl.uniform1f(pointU.uScale,pixelRatio*clamp(canvasHeight/820,.65,1.3));gl.uniform2fv(pointU.uRange,maxPointSize);gl.uniform1f(pointU.uSnow,1);
+  gl.drawArrays(gl.POINTS,0,pointCount);gl.depthMask(true);
+}
+requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

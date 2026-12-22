@@ -1,0 +1,329 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>乱世枭雄：曹操</title><style>
+:root{color-scheme:dark;--gold:#e4bd78;--ink:#111817;--line:#65583e}*{box-sizing:border-box}body{margin:0;background:#0c1414;color:#ece4cd;font:16px/1.6 "Microsoft YaHei",sans-serif}header,main,footer{max-width:1360px;margin:auto;padding:16px 24px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}h1,h2,h3{font-family:"Songti SC",SimSun,serif;color:var(--gold);margin:.3em 0}h1{letter-spacing:.12em}small{color:#bdb59f}main{display:grid;grid-template-columns:190px minmax(0,1fr) 210px;gap:20px}aside{background:#19211d;border:1px solid var(--line);padding:14px}nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}button,select,input{font:inherit;color:inherit;background:#222d27;border:1px solid #756747;padding:5px 10px;border-radius:2px}button{cursor:pointer}button:hover,button:focus-visible{border-color:#ffe3a5;background:#403925}.primary{background:#e4bd78;color:#171a15;font-weight:bold}.stat{display:flex;justify-content:space-between;border-bottom:1px solid #3b4234;padding:4px 0}.screen{position:relative;border:1px solid var(--line);background:#172822}canvas{width:100%;display:block;touch-action:none}.hint{padding:6px 10px;color:#c2b8a0;background:#151c17;font-size:13px}dialog{width:min(690px,94vw);max-height:84vh;background:#1a221e;color:inherit;border:1px solid var(--gold);padding:22px;overflow:auto}dialog::backdrop{background:#0009}form{display:flex;gap:8px;margin-top:12px}input{flex:1;min-width:0}a{color:var(--gold)}#feedback{min-height:1.6em;color:var(--gold)}.entry{border-top:1px solid var(--line);padding:8px 0;white-space:pre-wrap}@media(max-width:850px){main{grid-template-columns:1fr}main section{grid-row:1}aside{display:flex;flex-wrap:wrap;gap:10px}header,main,footer{padding:12px}}
+</style><header><div><small>建安纪事 · 207—220</small><h1>乱世枭雄 · 曹操</h1></div><div id="date"></div></header><main><aside id="task"></aside><section><div class="screen"><canvas id="field" width="900" height="520" aria-label="可点击移动的场景"></canvas><div class="hint">点击地面或按方向键移动曹操 · 点击人物或下方姓名交谈</div></div><nav id="travel"></nav><nav id="npc"></nav><button class="primary" id="council">召集议事</button> <span id="feedback" role="status"></span></section><aside id="stats"></aside></main><footer><nav><button id="archive">史实档案</button><button id="journal">政令簿</button><button id="save">存档与重开</button></nav></footer><dialog id="modal"><button id="close" style="float:right">关闭</button><div id="panel"></div></dialog><script type="module">const stages=['北方已定','南征天下','天下三分','关中风云','汉中争夺','樊城危局','一代枭雄']
+const places=['议事厅','丞相府','书房','军营','许都街道','战略地图','战场','宫廷']
+const source='https://zh.wikisource.org/wiki/三國志/卷01'
+const events=[
+[207,2,0,'白狼山后','曹操北征乌桓，袁尚、袁熙逃往辽东，后被公孙康所杀。','屯田','募兵'],
+[207,3,0,'筹议南方','北征回师，为次年南下提供了条件。','训练水军','整饬朝纲'],
+[208,2,1,'荆州易主','刘表卒，刘琮继位并降曹，刘备南撤。','安抚荆州','进军'],
+[208,3,1,'长江对峙','孙权与刘备联合，曹军在赤壁失利，并因疫病等因素撤退。','议和','进军'],
+[209,3,2,'江陵去留','孙刘联军攻取江陵，曹仁撤退。','修筑工事','议和'],
+[210,0,2,'求贤之令','曹操下令广求人才，强调举贤不拘一格。','求贤','屯田'],
+[211,0,2,'关中疑兵','曹操遣钟繇等西进，引发关中诸将疑惧。','安抚关中','募兵'],
+[211,2,3,'潼关对阵','马超、韩遂等与曹操对阵，后为曹操击败。','离间关中','进军'],
+[212,3,3,'荀彧进谏','荀彧反对进爵国公、加九锡，卒于寿春。其死因在不同记载中有异。','整饬朝纲','扩张权位'],
+[213,1,3,'魏公之议','曹操受封魏公并加九锡。','扩张权位','整饬朝纲'],
+[214,3,4,'益州易主','刘备取得益州，刘璋出降。','修筑工事','求贤'],
+[215,2,4,'汉中门户','曹操进兵汉中，张鲁最终归降。','进军','安抚汉中'],
+[216,1,4,'魏王之议','汉帝进曹操爵为魏王。','扩张权位','整饬朝纲'],
+[217,3,4,'世子之议','曹丕被立为魏太子。','立曹丕','立曹植'],
+[218,2,5,'汉中相持','刘备军进攻汉中，曹操由邺赴长安。','修筑工事','募兵'],
+[219,0,5,'定军山','刘备军在定军山击杀夏侯渊，曹操随后撤出汉中。','撤守','进军'],
+[219,2,5,'汉水暴涨','汉水暴涨，于禁所部被淹，关羽围樊城。','援救樊城','议和'],
+[219,3,5,'樊城解围','徐晃解樊城之围，孙权袭取荆州，关羽败亡。','联吴','援救樊城'],
+[220,0,6,'洛阳遗令','曹操于建安二十五年正月卒于洛阳。','整饬朝纲','立曹丕']
+].map(([year,season,stage,title,fact,a,b])=>({year:Number(year),season:Number(season),stage:Number(stage),title:String(title),fact:String(fact),a:String(a),b:String(b)}))
+const roster=[
+['荀彧','尚书令',163,212,0,'维护汉室名分','朱砂'],
+['贾诩','谋士',147,223,0,'审时避险','墨紫'],
+['程昱','谋臣',141,220,1,'节粮固守','茶褐'],
+['曹仁','宗室将领',null,223,3,'守住城池','铁青'],
+['夏侯惇','宗室将领',null,220,3,'稳定军心','赭石'],
+['夏侯渊','将领',null,219,6,'争取主动','土黄'],
+['张辽','将领',169,222,6,'善用机动','松绿'],
+['徐晃','将领',null,227,3,'严整军纪','靛蓝'],
+['许褚','近卫',null,999,1,'护卫主公','玄黑'],
+['曹丕','曹操之子',187,226,7,'谋求继承','绀青'],
+['曹植','曹操之子',192,232,2,'才学与声望','月白'],
+['刘晔','谋士',null,234,2,'察敌谋势','黛绿'],
+['商贾','许都商人',null,999,4,'减轻关税','米黄'],
+['屯田户','许都百姓',null,999,4,'安心收成','草绿'],
+['军使','传令官',null,999,5,'传递前线情报','暗红']
+].map(([name,role,born,death,place,goal,color])=>({name:String(name),role:String(role),born:born===null?null:Number(born),death:Number(death),place:Number(place),goal:String(goal),color:String(color)}))
+function start(){
+ return {v:1,i:0,loc:0,end:false,south:'未定',heir:'未定',seed:207,
+ r:{grain:110,money:85,navy:12,army:72,morale:68,training:44,court:66,prestige:58,stability:63,farms:46,trade:43,talent:35,wu:42,liu:34,health:84},
+ log:[]                                                           ,
+ trust:{}                         ,memory:{}                                                    }
+}
+                                   
+const current=(s      )=>events[Math.min(s.i,events.length-1)]
+const people=(s      )=>roster.filter(p=>!(p.name==='荀彧'&&s.i>8)&&!(p.name==='夏侯渊'&&s.i>15&&s.log[15]?.result.includes('阵亡'))&&current(s).year<=p.death&&(s.trust[p.name]??65)>15)
+                          
+                                                                                                                             
+const orders         =[
+{name:'屯田',match:/屯田|农业|休养|减税/,cost:4,grain:0,effects:{farms:8,stability:5},staff:'程昱',risk:'短期占用国库'},
+{name:'训练水军',match:/训练水军|练水军|水军|造船/,cost:9,grain:5,effects:{navy:17,training:5},staff:'刘晔',risk:'训练耗时，船只尚需保养'},
+{name:'议和',match:/议和|外交|使者|停战|联吴|结盟|联盟/,cost:4,grain:0,effects:{wu:15,stability:3},staff:'贾诩',risk:'孙权会评估自身利益'},
+{name:'进军',match:/进军|出兵|南征|攻打|发动战争/,cost:6,grain:12,effects:{prestige:5,morale:-3},staff:'张辽',risk:'补给、疾疫和敌方合作影响胜败'},
+{name:'安抚',match:/安抚|离间/,cost:5,grain:3,effects:{stability:7,liu:5},staff:'贾诩',risk:'地方豪强可能保留兵权'},
+{name:'求贤',match:/求贤|任用|举荐/,cost:5,grain:0,effects:{talent:10,court:3},staff:'程昱',risk:'旧臣可能反对新进人才'},
+{name:'整饬朝纲',match:/整饬|保汉|朝廷/,cost:3,grain:0,effects:{court:9,stability:4},staff:'刘晔',risk:'军功集团晋升放缓'},
+{name:'扩张权位',match:/权位|魏王|九锡/,cost:3,grain:0,effects:{prestige:12,court:-13},staff:'曹丕',risk:'汉臣可能公开反对'},
+{name:'募兵',match:/募兵|征兵/,cost:8,grain:5,effects:{army:10,stability:-3},staff:'夏侯惇',risk:'征募挤压农时'},
+{name:'修筑工事',match:/修筑|撤守|固守/,cost:4,grain:4,effects:{morale:8,training:5},staff:'曹仁',risk:'让出部分战略主动'},
+{name:'援救樊城',match:/援救|增援|驰援/,cost:6,grain:9,effects:{morale:5,prestige:6},staff:'徐晃',risk:'洪水和补给延误救援'},
+{name:'立曹丕',match:/立曹丕|曹丕继承/,cost:0,grain:0,effects:{stability:7},staff:'曹丕',risk:'曹植一系失势'},
+{name:'立曹植',match:/立曹植|曹植继承/,cost:0,grain:0,effects:{talent:6,stability:-4},staff:'曹植',risk:'曹丕一系可能反对'}
+]
+function plan(s      ,input       ){
+ const clauses=input.split(/[，。；、并]/)
+ const actions=orders.filter(a=>clauses.some(c=>a.match.test(c)&&!/不对|不发|暂缓|取消|停止|不攻|不出|不南征/.test(c)))
+ const cost=actions.reduce((sum,a)=>sum+a.cost,0),grain=actions.reduce((sum,a)=>sum+a.grain,0)
+ const has=(name       )=>actions.some(a=>a.name===name)
+ const reason=s.end?'曹操篇已终局。':!actions.length||/核武|飞机|瞬移|火箭/.test(input)?'未能形成时代允许的军政命令。可尝试屯田、遣使议和或训练水军。':has('立曹丕')&&has('立曹植')?'同一时点只能指定一名继承人。':(has('立曹丕')||has('立曹植'))&&current(s).year<213?'魏国尚未建立，可先求贤或整饬朝纲。':cost>s.r.money||grain>s.r.grain?'钱粮不足。可先屯田或减少同批行动。':''
+ return {ok:!reason,reason,actions,cost,grain}
+}
+function advance(s      ,input       ){
+ const p=plan(s,input)
+ if(!p.ok)return false
+ const e=current(s), before={...s.r}
+ s.r.money-=p.cost;s.r.grain-=p.grain
+ const has=(name       )=>p.actions.some(a=>a.name===name)
+ for(const a of p.actions){
+  for(const [key,n] of Object.entries(a.effects))s.r[key        ]+=n
+  s.trust[a.staff]=Math.min(100,(s.trust[a.staff]??65)+5)
+ }
+ if(has('扩张权位'))s.trust['荀彧']=(s.trust['荀彧']??65)-25
+ if(has('立曹丕')||has('立曹植')){
+  s.heir=has('立曹丕')?'曹丕':'曹植'
+  const rival=s.heir==='曹丕'?'曹植':'曹丕'
+  s.trust[rival]=(s.trust[rival]??65)-20
+ }
+ s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0
+ let result='诏令已下。'
+ if(s.i===3){
+  const readiness=s.r.navy+s.r.training*.5+s.r.morale*.3+s.r.grain*.16+s.r.wu*.14+s.seed%12
+  if(has('进军')){
+   s.south=readiness>=112?'渡江占优':'赤壁退兵'
+   if(readiness<112){s.r.army-=18;s.r.morale-=12}
+   result=s.south+'，水军、训练、士气、粮运及敌情合计战力 '+Math.round(readiness)+'／112。'
+  }else{
+   s.south=s.r.wu>=65?'与吴议定停战':'隔江对峙'
+   result=s.south+'，本轮未发生赤壁决战。'
+  }
+ }
+ if(s.i===4){
+  result=s.south==='渡江占优'?'江陵获得渡江军队支援。':s.south==='与吴议定停战'?'吴军暂缓进攻江陵。':'江陵守军承受来自南方的压力。'
+  s.r.stability+=s.south==='渡江占优'||s.south==='与吴议定停战'?5:-5
+ }
+ if(s.i===15)result=/撤守/.test(input)?'夏侯渊奉命退守，仍在军中。':s.r.training>=65?'汉中相持，夏侯渊脱离战线。':'定军山战线失利，夏侯渊阵亡。'
+ if(s.i===18){s.r.health=0;s.end=true;result='曹操卒于洛阳。'+(s.heir==='未定'?'继承安排悬而未决。':s.heir+'承接本次分支中的权力。')}
+ else s.r.health=Math.max(1,s.r.health-(s.i>=14?8:2))
+ s.r.grain+=Math.floor(s.r.farms/9)
+ s.r.money+=Math.floor(s.r.trade/8)+2
+ for(const key of Object.keys(s.r)          )s.r[key]=Math.max(0,Math.min(key==='grain'||key==='money'?999:100,s.r[key]))
+ const changes=(Object.keys(s.r)          ).filter(k=>s.r[k]!==before[k]).map(k=>labels[k]+' '+(s.r[k]>before[k]?'+':'')+(s.r[k]-before[k]))
+ s.log.push({title:e.title,year:e.year,order:input,result:result+' '+changes.join('、')})
+ s.i++
+ return true
+}
+const labels={grain:'粮草',money:'国库',navy:'水军',army:'兵力',morale:'士气',training:'训练',court:'朝廷关系',prestige:'威望',stability:'稳定',farms:'农业',trade:'商业',talent:'人才',wu:'孙权关系',liu:'刘备关系',health:'健康'}
+                                                                               
+function reply(s      ,name       ,question       ){
+ const npc=people(s).find(p=>p.name===name)
+ if(!npc||s.end||!question.trim())return ''
+ const memories=s.memory[name]??=[]
+ const previous=memories.at(-1)
+ const e=current(s)
+ const loyalty=s.trust[name]??65
+ const stance=/战|征|水军|赤壁/.test(question)?(name==='荀彧'?'南下之前宜先安北方，确认粮运。':name==='张辽'?'可用精锐探明虚实，勿使全军久留。':'若行军，当先核士气与军粮。'): /立|继承|汉室/.test(question)?(name==='荀彧'?'汉室名分是号令诸郡的凭依。':name==='曹植'?'愿以才学见用，继承仍需朝议。':'名分须与群臣所能接受的安排相合。'):'依我之见，眼下应先'+npc.goal+'。'
+ const answer='【合理推演】'+(loyalty<40?'此议我有所保留。':'主公，')+e.year+'年在'+places[s.loc]+'议'+e.title+'。'+stance+' 现有粮草'+s.r.grain+'、朝廷关系'+s.r.court+'。'+(s.log.length?'上次政令为「'+s.log.at(-1)?.order+'」。':'')+(s.south!=='未定'?'南线现为'+s.south+'。':'')+(previous?'方才还议及「'+previous.question+'」。':'')
+ memories.push({question,answer})
+ return answer
+}
+const offlineAdapter          ={reply}
+
+
+
+const byId=(id       )=>document.getElementById(id) 
+const modal=byId('modal')                     
+const panel=byId('panel')
+const canvas=byId('field')                     
+const ctx=canvas.getContext('2d') 
+const keys=new Set        ()
+let x=450,y=420,tx=x,ty=y
+let s=read('auto')??start()
+function read(slot       )           {
+ try{
+  const data=JSON.parse(localStorage.getItem('cao-v1-'+slot)??'null')
+  return data?.v===1&&Number.isInteger(data.i)&&data.i>=0&&data.i<=events.length&&places[data.loc]&&data.r&&Array.isArray(data.log)&&data.memory&&data.trust?data:null
+ }catch{return null}
+}
+function save(slot       ){
+ try{localStorage.setItem('cao-v1-'+slot,JSON.stringify(s));return true}
+ catch{byId('feedback').textContent='本地存档写入失败，请检查浏览器设置。';return false}
+}
+function node(tag       ,text       ,parent            ){
+ const el=document.createElement(tag)
+ el.textContent=text
+ parent.append(el)
+ return el
+}
+function button(parent            ,text       ,fn         ){
+ const el=document.createElement('button');el.textContent=text;el.onclick=fn;parent.append(el);return el
+}
+function show(title       ){
+ panel.replaceChildren();node('h2',title,panel);if(!modal.open)modal.showModal()
+}
+function fieldPeople(){
+ return people(s).filter(p=>p.place===s.loc).map((p,i)=>({...p,x:210+i*158,y:315+(i%2)*32}))
+}
+function refresh(){
+ const e=current(s)
+ byId('date').textContent=e.year+'年 · '+['春','夏','秋','冬'][e.season]+' · '+(s.loc===1&&e.year===207?'司空府':places[s.loc])
+ const task=byId('task');task.replaceChildren()
+ node('small','第 '+(e.stage+1)+' 章',task);node('h2',stages[e.stage],task)
+ node('p',s.end?'洛阳终局':e.title,task)
+ node('p','曹操 · '+(e.year-155)+'岁（按年份估算）',task)
+ node('small','已决 '+s.i+'／'+events.length+' 议',task)
+ const stats=byId('stats');stats.replaceChildren();node('h3','天下形势',stats)
+ for(const [k,label] of Object.entries(labels)){
+  const row=node('div','',stats);row.className='stat';node('span',label,row);node('strong',String(s.r[k                    ]),row)
+ }
+ const travel=byId('travel');travel.replaceChildren()
+ places.forEach((p,i)=>{const b=button(travel,i===1&&e.year===207?'司空府':p,()=>{s.loc=i;x=tx=450;y=ty=420;refresh();save('auto')});b.setAttribute('aria-pressed',String(s.loc===i))})
+ const npc=byId('npc');npc.replaceChildren()
+ if(!s.end)for(const p of fieldPeople())button(npc,'交谈 · '+p.name,()=>talk(p.name))
+ byId('council').textContent=s.end?'查看终局':'召集议事 · '+e.title
+}
+function form(placeholder       ,label       ,fn                     ){
+ const f=document.createElement('form'), input=document.createElement('input')
+ input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);input.required=true;input.maxLength=240
+ f.append(input);const submit=document.createElement('button');submit.textContent=label;f.append(submit);panel.append(f)
+ f.onsubmit=e=>{e.preventDefault();if(input.value.trim()){const v=input.value.trim();input.value='';fn(v)}}
+}
+function talk(name       ){
+ if(s.end)return
+ const p=people(s).find(n=>n.name===name)
+ if(!p)return
+ show(name+' · '+p.role)
+ node('p','【合理推演】立场 '+p.goal+' · 忠诚 '+(s.trust[name]??65)+' · 年龄 '+(p.born===null?'生年未详':current(s).year-p.born),panel)
+ const history=node('div','',panel)
+ const redraw=()=>{
+  history.replaceChildren()
+  for(const m of (s.memory[name]??[]).slice(-6)){
+   node('p','曹操　'+m.question,history);node('p',m.answer,history)
+  }
+ }
+ redraw();form('向'+name+'提问，可连续追问','交谈',v=>{offlineAdapter.reply(s,name,v);save('auto');redraw()})
+}
+function council(){
+ if(s.end){ending();return}
+ const e=current(s)
+ show(e.title)
+ node('small',e.year+'年 · '+stages[e.stage],panel)
+ node('p','【合理推演】请为当下局势拟定政令。确认后执行行动并推进到下一个议题。',panel)
+ const choices=node('nav','',panel)
+ button(choices,'甲 · '+e.a,()=>preview(e.a))
+ button(choices,'乙 · '+e.b,()=>preview(e.b))
+ form('自订策略，例如遣使议和，同时训练水军','拟令',preview)
+ const review=node('div','',panel)
+ function preview(order       ){
+  review.replaceChildren()
+  const p=plan(s,order)
+  if(!p.ok){node('p',p.reason,review);return}
+  node('h3','政令预览',review)
+  node('p',order+' · 国库 '+p.cost+' · 粮草 '+p.grain+' · 本议题内结算',review)
+  for(const a of p.actions)node('p',a.name+' · 经办 '+a.staff+' · 风险 '+a.risk+' · 预期 '+Object.entries(a.effects).map(([k,v])=>labels[k                    ]+' '+(v>0?'+':'')+v).join('、'),review)
+  button(review,'确认执行',()=>{
+   if(!advance(s,order))return
+   modal.close();refresh();byId('feedback').textContent=s.log.at(-1)?.result??'';save('auto');if(s.end)ending()
+  }).className='primary'
+ }
+}
+function log(){
+ for(const entry of s.log)node('div','【架空历史】'+entry.year+'年 '+entry.title+'\n'+entry.order+' · '+entry.result,panel).className='entry'
+}
+function ending(){
+ show('一代枭雄 · 人生终局')
+ node('p','【史实】曹操字孟德，沛国谯人。由汉臣起家，统一北方大部，晚年封魏王，220年卒于洛阳。',panel)
+ node('p','【架空历史】继承安排：'+s.heir+'。南线：'+s.south+'。威望 '+s.r.prestige+'，稳定 '+s.r.stability+'，兵力 '+s.r.army+'，国库 '+s.r.money+'。',panel)
+ node('p','【架空历史】'+rosterSummary(),panel)
+ node('p','【史实】220年曹丕继魏王，随后受禅建魏。221年刘备在成都称帝，229年孙权称帝。',panel)
+ node('p','【合理推演】'+(s.heir==='曹丕'?'曹丕可借既有官僚网络维持交接。':s.heir==='曹植'?'曹植须争取宗室与地方军队承认。':'交接悬而未决，群臣可能各寻拥立对象。')+(s.south==='与吴议定停战'?' 孙权暂有维持江上停战的利益。':' 长江沿线仍可能重新开战。'),panel)
+ log()
+}
+function rosterSummary(){
+ return people(s).filter(p=>p.born!==null||p.death<999).map(p=>p.name+'（忠诚 '+(s.trust[p.name]??65)+'）').join('、')+'。荀彧已于212年退出。'+(s.log[15]?.result.includes('阵亡')?'夏侯渊阵亡。':'夏侯渊在定军山节点幸存。')
+}
+byId('close').onclick=()=>modal.close()
+byId('council').onclick=council
+byId('archive').onclick=()=>{
+ show('史实档案')
+ const link=document.createElement('a');link.href=source;link.textContent='陈寿《三国志》卷一《武帝纪》';link.target='_blank';link.rel='noopener';panel.append(link)
+ for(const [i,e] of events.entries()){
+  node('div','【史实】'+e.year+'年 '+e.title+' · '+e.fact,panel).className='entry'
+  if(s.log[i])node('small','【架空历史】'+s.log[i].result,panel)
+ }
+}
+byId('journal').onclick=()=>{show('政令簿');if(!s.log.length)node('p','尚无已执行政令。',panel);log()}
+byId('save').onclick=()=>{
+ show('存档与重开')
+ for(const slot of ['auto','1','2','3']){
+  const d=read(slot),row=node('div','',panel);row.className='entry'
+  node('p',(slot==='auto'?'自动存档':'手动槽 '+slot)+' · '+(d?current(d).year+'年／'+d.i+'议':'空'),row)
+  if(slot!=='auto')button(row,'保存',()=>{if((!d||confirm('覆盖存档 '+slot+'？'))&&save(slot))byId('save').click()})
+  if(d)button(row,'读取',()=>{s=d;save('auto');modal.close();refresh()})
+ }
+ button(panel,'重新开始',()=>{if(confirm('从207年重新开始并覆盖自动存档？')){s=start();save('auto');modal.close();refresh()}})
+}
+window.addEventListener('keydown',e=>{if(!modal.open&&e.key.startsWith('Arrow')&&document.activeElement?.tagName!=='INPUT'){keys.add(e.key);e.preventDefault()}})
+window.addEventListener('keyup',e=>keys.delete(e.key))
+window.addEventListener('blur',()=>keys.clear())
+canvas.onclick=e=>{
+ if(s.end)return
+ const rect=canvas.getBoundingClientRect(),px=(e.clientX-rect.left)*900/rect.width,py=(e.clientY-rect.top)*520/rect.height
+ const npc=fieldPeople().find(p=>Math.abs(p.x-px)<28&&py>p.y-64&&py<p.y+18)
+ if(npc){talk(npc.name);return}
+ tx=Math.max(35,Math.min(865,px));ty=Math.max(267,Math.min(485,py))
+}
+const colors=['#983f35','#5f564b','#3e6765','#655d41','#56423a','#456859','#805649','#733b38']
+function drawPerson(px       ,py       ,color       ,name       ,walk=false){
+ const step=walk?Math.sin(performance.now()/75)*5:0
+ ctx.fillStyle='#0b1514a0';ctx.beginPath();ctx.ellipse(px,py,22,7,0,0,7);ctx.fill()
+ ctx.strokeStyle='#161818';ctx.lineWidth=7
+ for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(px+side*6,py-12);ctx.lineTo(px+side*(7+step),py);ctx.stroke()}
+ ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(px-12,py-39);ctx.lineTo(px+12,py-39);ctx.lineTo(px+19,py-9);ctx.lineTo(px-19,py-9);ctx.fill()
+ ctx.fillStyle='#d4b089';ctx.fillRect(px-8,py-53,16,15)
+ ctx.fillStyle='#1d2422';ctx.fillRect(px-11,py-57,22,7);ctx.fillRect(px-4,py-64,8,9)
+ ctx.fillStyle='#f5e6c5';ctx.font='17px SimSun';ctx.textAlign='center';ctx.fillText(name,px,py+19)
+}
+function draw(){
+ const area=s.loc, color=colors[area]
+ const bg=ctx.createLinearGradient(0,0,0,520);bg.addColorStop(0,'#152727');bg.addColorStop(.48,color);bg.addColorStop(1,'#1e2923')
+ ctx.fillStyle=bg;ctx.fillRect(0,0,900,520)
+ ctx.fillStyle='#e6be7d';ctx.beginPath();ctx.arc(725,93,31,0,7);ctx.fill()
+ for(let layer=0;layer<3;layer++){
+  ctx.fillStyle=['#263f3c','#314844','#364c43'][layer];ctx.beginPath();ctx.moveTo(0,255)
+  for(let i=0;i<=18;i++)ctx.lineTo(i*50,176+layer*20+Math.sin(i*1.44+layer)*36+Math.cos(i*.58)*22)
+  ctx.lineTo(900,280);ctx.lineTo(0,280);ctx.fill()
+ }
+ ctx.fillStyle='#232d25';ctx.fillRect(0,263,900,257)
+ if([0,1,2,4,7].includes(area)){
+  for(const cx of area===4?[90,300,580,810]:[190,450,710]){
+   ctx.fillStyle=color;ctx.fillRect(cx-83,177,166,82)
+   ctx.fillStyle='#202928';ctx.beginPath();ctx.moveTo(cx-111,181);ctx.lineTo(cx-67,133);ctx.lineTo(cx+67,133);ctx.lineTo(cx+111,181);ctx.fill()
+   ctx.fillStyle='#bd9261';ctx.fillRect(cx-32,191,12,21);ctx.fillRect(cx+21,191,12,21)
+   ctx.fillStyle='#141d1b';ctx.fillRect(cx-14,208,28,51)
+  }
+ }else{
+  for(let i=0;i<7;i++){const cx=66+i*128;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(cx-48,258);ctx.lineTo(cx,190-(i%3)*10);ctx.lineTo(cx+48,258);ctx.fill()}
+ }
+ ctx.strokeStyle='#8b806244';ctx.lineWidth=1
+ for(let i=0;i<10;i++){const j=275+i*i*3;ctx.beginPath();ctx.moveTo(0,j);ctx.lineTo(900,j);ctx.stroke()}
+ for(let i=0;i<14;i++){ctx.beginPath();ctx.moveTo(450+(i-7)*44,263);ctx.lineTo(450+(i-7)*130,520);ctx.stroke()}
+ ctx.textAlign='left';ctx.font='25px SimSun';ctx.fillStyle='#e8c98c';ctx.fillText(area===1&&current(s).year===207?'司空府':places[area],24,42)
+ if(!modal.open&&!s.end){
+  if(keys.size){tx=Math.max(35,Math.min(865,x+4*(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')))));ty=Math.max(267,Math.min(485,y+4*(Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')))))}
+  const d=Math.hypot(tx-x,ty-y)
+  if(d>0){x+=(tx-x)*Math.min(1,3/d);y+=(ty-y)*Math.min(1,3/d)}
+ }
+ const sprites=s.end?[]:[...fieldPeople().map((p,i)=>({...p,color:colors[(area+i+2)%colors.length]})),{x,y,name:'曹操',color:'#9e463b'}]
+ sprites.sort((a,b)=>a.y-b.y).forEach(p=>drawPerson(p.x,p.y,p.color,p.name,p.name==='曹操'&&Math.hypot(tx-x,ty-y)>2))
+ requestAnimationFrame(draw)
+}
+refresh();draw()
+
+</script></html>
