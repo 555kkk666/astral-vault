@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1116">
+<title>星穹秘殿 · 不可能的天文台</title>
+<style>
+:root{color-scheme:dark;--gold:#f0cc8b;--paper:#fff2d7;--line:#e4c18655;--edge:clamp(18px,3.1vw,56px)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b1015;color:var(--paper);font:15px/1.4 "Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+body{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#scene,#veil{position:fixed;inset:0;width:100%;height:100%;display:block;outline-offset:-4px}
+#scene{cursor:grab;touch-action:none}
+#scene.moving{cursor:grabbing}
+#veil{pointer-events:none;background:linear-gradient(180deg,#030911a8,transparent 19%,transparent 71%,#03070ab3 100%)}
+header,footer{position:fixed;left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));display:flex;pointer-events:none}
+header{top:max(30px,env(safe-area-inset-top));justify-content:space-between;align-items:center}
+#identity{display:flex;gap:15px;align-items:center;text-shadow:0 2px 12px #000}
+#identity>svg{width:56px;height:56px;color:var(--gold);filter:drop-shadow(0 0 9px #e09b4644)}
+h1{font:normal clamp(28px,2.4vw,38px)/1.18 "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;margin:0;letter-spacing:.13em;font-weight:600}
+#identity small{display:block;font:500 12px/1.35 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--gold);letter-spacing:.42em;margin-top:6px}
+nav{display:flex;gap:10px;align-items:center}
+button,input{font:inherit;color:inherit;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button{background:none;border:0;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:color .15s,background .15s,border-color .15s}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #ffdf99;outline-offset:3px}
+button svg,.hints svg,.popup svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icon{height:43px;width:43px;border:1px solid var(--line);border-radius:50%;background:#0a1016a8;backdrop-filter:blur(12px)}
+.icon:hover,.choice:hover,.choice[aria-expanded=true]{background:#bfa57433;color:#fff3db;border-color:var(--gold)}
+footer{bottom:max(25px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;gap:16px}
+.dock,.popup,dialog{border:1px solid var(--line);background:linear-gradient(115deg,#20252aeb,#0b1015f2 70%);backdrop-filter:blur(18px);box-shadow:0 8px 36px #0007,inset 0 1px #fff1;border-radius:16px}
+.dock{display:flex;align-items:center;padding:14px 18px;gap:20px;max-width:100%;pointer-events:auto}
+#play{background:linear-gradient(125deg,#fae0a8,#d7a65b);color:#1e1b18;border-radius:50%;width:46px;height:46px;flex-shrink:0;box-shadow:0 0 19px #fabc4d1c,inset 0 0 0 1px #ffedbe80}
+#play:hover{background:#ffe8bb}
+#play svg{fill:currentColor;stroke:none;width:22px;height:22px}
+.progress{width:clamp(210px,24vw,385px);display:flex;flex-direction:column;justify-content:center;padding-top:3px}
+label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500;letter-spacing:.02em;font-size:14px}
+output{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
+input[type=range]{margin:2px 0 0;-webkit-appearance:none;appearance:none;border:none;background:transparent;width:100%;height:22px;touch-action:none;--bar:linear-gradient(to right,#e6bc74 var(--v),#faf0cd44 var(--v))}
+input::-webkit-slider-runnable-track{border-radius:2px;height:3px;background:var(--bar)}
+input::-moz-range-track{border-radius:2px;height:3px;background:var(--bar)}
+input::-webkit-slider-thumb{-webkit-appearance:none;border:2px solid #ffe5ae;background:#deb676;box-shadow:0 0 9px #f3b54a9c;margin-top:-5px;border-radius:50%;height:13px;width:13px}
+input::-moz-range-thumb{border:2px solid #ffe5ae;background:#deb676;box-shadow:0 0 9px #f3b54a9c;border-radius:50%;height:10px;width:10px}
+.sep{width:1px;height:31px;background:#f0d3a43b}
+.select{position:relative}
+.choice{border-radius:8px;gap:10px;padding:0 9px;font-size:14px;height:42px;white-space:nowrap}
+.choice svg:first-child{color:var(--gold);width:22px;height:22px}
+.choice svg:last-child{width:14px;height:14px}
+.choice[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#viewName{min-width:60px;text-align:left}
+.popup{position:absolute;min-width:100%;right:0;bottom:calc(100% + 27px);padding:6px;border-radius:12px;background:#10161bf7}
+.popup strong{display:block;color:var(--gold);font-size:12px;padding:8px 12px 9px;font-weight:500;white-space:nowrap}
+.popup button{display:flex;width:100%;justify-content:space-between;gap:18px;white-space:nowrap;font-size:14px;padding:10px 12px;border-radius:7px}
+.popup button[aria-pressed=true]{color:var(--gold);background:#ffe4b412}
+.popup button[aria-pressed=true]::after{content:"✓"}
+.popup button:hover{background:#ffe4b422}
+.hints,.hint{display:flex;align-items:center;justify-content:center}
+.hints{gap:18px;font-size:12px;letter-spacing:.025em;text-shadow:0 1px 6px #000,0 1px 4px #000;color:#fff7e5df}
+.hint{gap:7px}
+.hints svg{width:16px;height:16px;color:#edd7af}
+.hints i{width:3px;height:3px;border-radius:50%;background:#e7c28a99}
+.touch{display:none}
+#markers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.marker{position:absolute;left:0;top:0;width:48px;height:48px;color:#ffebba;border-radius:50%}
+.marker svg{width:36px;height:36px;stroke-width:1.2;filter:drop-shadow(0 2px 5px #000);transition:transform .25s}
+.marker:hover svg,.marker:focus-visible svg{transform:scale(1.18)}
+.marker span{position:absolute;top:102%;font-size:12px;white-space:nowrap;padding:5px 12px;border-radius:15px;border:1px solid var(--line);background:#0c1116ed;opacity:0;transition:opacity .2s;pointer-events:none}
+.marker:hover span,.marker:focus-visible span{opacity:1}
+.marker span{transform:translateX(var(--tip-shift,0))}
+dialog{color:var(--paper);width:min(418px,90vw);padding:28px;background:#11181ef7;max-height:90dvh}
+dialog::backdrop{background:#01050aa6;backdrop-filter:blur(5px)}
+dialog h2{margin:0 0 18px;font:600 25px "Songti SC","SimSun","Noto Serif CJK SC",serif;letter-spacing:.08em}
+dialog button{position:absolute;right:18px;top:18px;width:36px;height:36px}
+dl{font-size:14px;margin:0}
+dl div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #dfc39526}
+dd{text-align:right;color:#f3d9aa;margin:0}
+dialog p{line-height:1.75;color:#c1c5c8;margin-bottom:0;font-size:13px}
+#notice{position:fixed;left:50%;top:12%;transform:translateX(-50%);text-align:center;background:#10171eee;border:1px solid var(--line);padding:6px 12px;border-radius:8px;font-size:13px;width:max-content;max-width:90vw}
+[hidden]{display:none!important}
+@media(pointer:coarse){.touch{display:inline}.mouse{display:none}}
+@media(max-width:800px){.dock{gap:12px;padding:12px}.choice{gap:7px;padding:0 5px}#viewName{min-width:auto}.progress{flex:1}.dock{width:min(100%,620px)}}
+@media(max-width:650px){
+:root{--edge:14px}
+header{top:max(19px,env(safe-area-inset-top))}#identity{gap:9px}#identity>svg{width:38px;height:42px}h1{font-size:23px}#identity small{font-size:10px;letter-spacing:.34em;margin-top:4px}
+nav{gap:6px}.icon{width:35px;height:35px}.icon svg{width:17px;height:17px}
+footer{bottom:max(14px,env(safe-area-inset-bottom));gap:9px}
+.dock{display:grid;grid-template-columns:50px 1fr 1px 1.65fr;grid-template-rows:46px 40px;gap:7px 12px;padding:12px 16px 7px;max-width:430px}
+#play{width:43px;height:43px}.progress{grid-column:2/-1;width:100%}.sep:nth-child(3){display:none}.select:nth-child(4){grid-column:1/3}.sep{height:24px}.choice{width:100%;height:38px}.choice svg:first-child{width:19px}.select:nth-child(4) .popup{left:-7px;right:auto}.hints{font-size:11px;gap:9px}.hint{gap:4px}.hints svg{width:14px}
+}
+@media(max-width:380px){dialog{padding:22px 17px}dl{font-size:13px}dl div{gap:6px}dt{white-space:nowrap}#identity>svg{display:none}h1{font-size:21px}.hints svg{display:none}.dock{gap:6px}}
+@media(max-height:540px){header{top:10px}#identity>svg{height:38px;width:38px}h1{font-size:23px}#identity small,.hints{display:none}footer{bottom:8px}.dock{display:flex;padding:6px 12px;gap:11px;width:min(100%,620px)}.progress{width:30%;padding:0}.progress label{font-size:12px}#play{width:36px;height:36px}.choice{font-size:13px}.popup{bottom:calc(100% + 14px);max-height:65vh;overflow:auto}.popup button{padding:6px 10px}}
+@media(max-width:520px) and (max-height:540px){
+ .dock{gap:6px;padding:5px 8px}.choice{padding:0 1px;gap:4px;font-size:11px}
+ .choice svg:first-child,.sep,.hints{display:none}.progress label{font-size:10px;gap:2px}.progress output{font-size:10px}
+ .icon{width:31px;height:31px}#identity>svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="星穹秘殿。拖动或按方向键旋转视角，按加号或减号键缩放，按问号键查看操作指南。"></canvas>
+<div id="veil"></div><div id="markers"></div>
+<header>
+<div id="identity">
+<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true">
+<circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="19.5" opacity=".5" stroke-dasharray="1 3"/>
+<ellipse cx="32" cy="32" rx="31" ry="10.5" transform="rotate(-34 32 32)"/>
+<path d="M32 0 35 27 52 32 35 35 32 64 29 35 12 32 29 27Z" fill="currentColor" stroke="none"/>
+<path d="M17 17 47 47M17 47 47 17" opacity=".7"/><circle cx="32" cy="32" r="5" fill="#181a1b"/><circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+<circle cx="53" cy="14" r="2.4" fill="currentColor"/></svg>
+<div><h1>星穹秘殿</h1><small>不可能的天文台</small></div>
+</div>
+<nav aria-label="场景控制">
+<button class="icon" id="reset" title="重置视角（R）" aria-label="重置视角"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.6 7M4 4v6h6"/></svg></button>
+<button class="icon" id="help" title="操作指南（?）" aria-label="操作指南"><svg viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 6 3.5q-2 1-2 3.5M12 19h.01" stroke-width="2"/></svg></button>
+<button class="icon" id="full" aria-label="进入全屏" title="进入全屏（F）"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+</nav>
+</header>
+<footer>
+<div class="dock">
+<button id="play" aria-label="暂停" title="暂停（空格键）"></button>
+<div class="progress"><label for="time">重构进度 <output id="progressText" aria-live="off"></output></label><input type="range" min="0" max="1000" step="1" id="time" aria-label="重构进度"></div>
+<div class="sep"></div>
+<div class="select">
+<button id="speed" aria-label="运转速度" aria-controls="speeds" aria-expanded="false" class="choice"><svg viewBox="0 0 24 24"><path d="M3.2 18a10 10 0 1 1 17.6 0M5 10l1.4.7M12 5v2M19 10l-1 .5M12 15l4-6"/><circle cx="12" cy="15" r="1.6"/></svg><span id="speedName">1×</span><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button>
+<div class="popup" id="speeds" hidden><strong>运转速度</strong></div></div>
+<div class="sep"></div>
+<div class="select">
+<button id="view" aria-label="切换视角" aria-controls="views" aria-expanded="false" class="choice"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V10a8 8 0 1 1 16 0v11M7 21V10a5 5 0 1 1 10 0v11M3 14h5m8 0h5"/></svg><span id="viewName">观星大厅</span><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button>
+<div class="popup" id="views" hidden><strong>选择视角</strong></div></div>
+</div>
+<div class="hints" aria-hidden="true"><span class="hint"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="9" ry="4" transform="rotate(-32 10 10)"/><circle cx="10" cy="10" r="1" fill="currentColor"/></svg>拖动旋转</span><i></i><span class="hint"><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="M12.5 12.5 18 18M5 8h6M8 5v6"/></svg><span class="mouse">滚轮缩放</span><span class="touch">双指缩放</span></span><i></i><span class="hint"><svg viewBox="0 0 20 20"><path d="m10 1 8 9-8 9-8-9z"/><path d="m10 7 3 3-3 3-3-3z" fill="currentColor"/></svg>点击菱形传送</span></div>
+</footer>
+<div id="notice" hidden role="status"></div>
+<dialog id="guide" aria-labelledby="guideTitle"><button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+<h2 id="guideTitle">操作指南</h2>
+<dl><div><dt>旋转视角</dt><dd>拖动或按方向键</dd></div><div><dt>缩放</dt><dd>滚轮、双指捏合或 + / −</dd></div><div><dt>进入传送门</dt><dd>点击菱形标记</dd></div><div><dt>切换视角</dt><dd>1 – 4</dd></div><div><dt>重置视角</dt><dd>R</dd></div><div><dt>暂停或继续</dt><dd>空格键</dd></div><div><dt>微调进度</dt><dd>[ 后退 &nbsp; ] 前进</dd></div></dl>
+<p>切换到「观星大厅」，暂停后将重构进度调至 60%。从最近的平台沿阶梯向上看，楼梯恰好连成一圈。转动视角，就能发现断开的地方。</p>
+</dialog>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+let canvas=$('scene');
+const TAU=Math.PI*2,PI=Math.PI,{sin,cos,sqrt,abs,max,min,floor,pow,atan2}=Math;
+const clamp=(x,a=0,b=1)=>max(a,min(b,x)),mix=(a,b,f)=>a+(b-a)*f;
+function smooth(a,b,x){x=clamp((x-a)/(b-a));return x*x*(3-2*x)}
+let seed=7331;
+function rnd(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+
+// Column-major transforms. Geometry is baked into one indexed buffer, with
+// separate draw ranges only for assemblies that can move independently.
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),norm=a=>mul(a,1/(sqrt(dot(a,a))||1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
+const I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],Y=[0,1,0],X=[1,0,0],Z=[0,0,1],O=[0,0,0];
+function T(x,y,z){return [1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]}
+function RX(a){let c=cos(a),s=sin(a);return [1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]}
+function RY(a){let c=cos(a),s=sin(a);return [c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]}
+function RZ(a){let c=cos(a),s=sin(a);return [c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1]}
+function mm(a,b){let c=[];for(let i=0;i<16;i++){let j=i&3,k=i&12;c.push(a[j]*b[k]+a[j+4]*b[k+1]+a[j+8]*b[k+2]+a[j+12]*b[k+3])}return c}
+const M=(...ms)=>ms.reduce(mm),pt=(m,x,y,z,w=1)=>[m[0]*x+m[4]*y+m[8]*z+m[12]*w,m[1]*x+m[5]*y+m[9]*z+m[13]*w,m[2]*x+m[6]*y+m[10]*z+m[14]*w];
+function look(p,r,u,b){return [r[0],u[0],b[0],0,r[1],u[1],b[1],0,r[2],u[2],b[2],0,-dot(p,r),-dot(p,u),-dot(p,b),1]}
+function perspective(f,a,n,d){return [f/a,0,0,0,0,f,0,0,0,0,(d+n)/(n-d),-1,0,0,2*d*n/(n-d),0]}
+let lean=false,software=false;
+let basis=I,verts,inds,part,parts=[],bulbs=[],portals=[];
+function at(m,fn){let b=basis;basis=mm(b,m);fn();basis=b}
+function assembly(f,fn){let b=basis,q=part;part={f,idx:[],m:I};parts.push(part);basis=I;fn();part=q;basis=b}
+const gold=[.85,.53,.205,1],brass=[.54,.305,.122,1],bright=[1,.788,.39,1],bronze=[.28,.165,.083,1],iron=[.107,.126,.126,1],patina=[.132,.255,.256,1],
+stone=[.434,.412,.368,0],light=[.65,.607,.51,0],pale=[.83,.773,.651,0],dark=[.215,.24,.244,0],basalt=[.126,.147,.157,0],ink=[.039,.06,.076,0],fire=[1,.52,.125,2],sun=[1,.79,.36,3],gate=[.35,.85,1,4],lit=[1,.71,.226,5],lunar=[.65,.89,1,6];
+function tone(c,v){return [c[0]*v,c[1]*v,c[2]*v,c[3]]}
+function vertex(p,n,c,a=1){let k=verts.length/11;verts.push(...pt(basis,...p),...pt(basis,...n,0),...c,a);return k}
+function face(a,b,c,d,col,ao=1){
+ let n=norm(cross(sub(b,a),sub(c,a))),i=vertex(a,n,col,ao);vertex(b,n,col,ao);vertex(c,n,col);vertex(d,n,col);
+ part.idx.push(i,i+1,i+2,i,i+2,i+3)
+}
+function box(x,y,z,w,h,d,c,ao=1){
+ let l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,f=z+d/2,k=z-d/2;
+ let A=[l,b,f],B=[r,b,f],C=[r,t,f],D=[l,t,f],E=[l,b,k],F=[r,b,k],G=[r,t,k],H=[l,t,k];
+ face(A,B,C,D,c,ao);face(F,E,H,G,c,ao);face(B,F,G,C,c,ao);face(E,A,D,H,c,ao);face(D,C,G,H,c);face(E,F,B,A,c)
+}
+// A bevelled ashlar, built from octagonal courses with sloping shoulders.
+function block(x,y,z,w,h,d,c,e=.05){
+ if(lean)return box(x,y,z,w,h,d,c,.78);
+ e=min(e,w*.24,h*.32,d*.24);let a=w/2,b=d/2;
+ function layer(dy,k){let u=a-k,v=b-k,m=e-k*.58;return [[-u+m,v],[u-m,v],[u,v-m],[u,-v+m],[u-m,-v],[-u+m,-v],[-u,-v+m],[-u,v-m]].map(([i,j])=>[x+i,y+dy,z+j])}
+ let q=[layer(-h/2,e),layer(e-h/2,0),layer(h/2-e,0),layer(h/2,e)];
+ for(let i=0;i<8;i++){let j=(i+1)%8;for(let v=0;v<3;v++)face(q[v][i],q[v][j],q[v+1][j],q[v+1][i],c,v===1?.77:1)}
+ for(let v of [0,3]){let f=q[v].map(p=>vertex(p,v?Y:[0,-1,0],c));for(let i=1;i<7;i++)part.idx.push(f[0],f[v?i:i+1],f[v?i+1:i])}
+}
+// Surface of revolution around local Y. Each profile entry specifies height,
+// radius, and the material of the band leading to the next course.
+function turn(x,y,z,profile,N=24){
+ if(lean)N=max(5,Math.round(N*.54));
+ for(let j=1;j<profile.length;j++){
+ let [h,r,c,ao=1]=profile[j-1],[H,R]=profile[j],a=norm([H-h,r-R,0]),k=verts.length/11;
+ for(let i=0;i<=N;i++){
+ let u=TAU*i/N,dx=cos(u),dz=-sin(u),n=[a[0]*dx,a[1],a[0]*dz];
+ vertex([x+r*dx,y+h,z+r*dz],n,c,ao);vertex([x+R*dx,y+H,z+R*dz],n,c);
+ let t=k+2*i;if(i)part.idx.push(t-2,t,t+1,t-2,t+1,t-1)
+ }}}
+function cyl(x,y,z,r,h,c,N=16,R=r,cap=true){
+ let b=-h/2,t=h/2;turn(x,y,z,cap?[[b,0,c],[b,r,c],[t,R,c],[t,0]]:[[b,r,c],[t,R]],N)
+}
+function between(a,b,fn){let v=sub(b,a),l=sqrt(dot(v,v)),y=norm(v),x=norm(cross(y,abs(y[2])>.95?X:Z)),z=cross(x,y);at([...x,0,...y,0,...z,0,...mul(add(a,b),.5),1],()=>fn(l))}
+function rod(a,b,r,c,N=8){between(a,b,l=>cyl(0,0,0,r,l,c,N,r,false))}
+function beam(a,b,w,d,c){between(a,b,l=>box(0,0,0,w,l,d,c))}
+function ball(x,y,z,r,c,N=16,ry=r){
+ if(lean)N=max(6,Math.round(N*.62));
+ let k=verts.length/11,m=N>>1;
+ for(let j=0;j<=m;j++)for(let i=0;i<=N;i++){
+ let a=i*TAU/N,b=j*PI/m-PI/2,u=cos(b)*cos(a),v=sin(b),w=-cos(b)*sin(a);
+ let t=vertex([x+r*u,y+ry*v,z+r*w],[u,v,w],c);
+ if(i*j)part.idx.push(t-N-2,t-N-1,t,t-N-2,t,t-1)
+ }}
+// Annuli lie in XY, positive Z faces out.
+function ring(x,y,z,r,w,d,c,N=72,a=0,b=TAU){
+ if(lean&&N>12)N=max(12,Math.round(N*.55));
+ let l=r-w/2,h=r+w/2,f=z+d/2,k=z-d/2;
+ for(let [R,Z1,S,Z2,dr,dz] of [[l,f,h,f,0,1],[h,k,l,k,0,-1],[h,f,h,k,1,0],[l,k,l,f,-1,0]]){
+ for(let i=0;i<=N;i++){
+ let t=mix(a,b,i/N),u=cos(t),v=sin(t),n=[dr*u,dr*v,dz],j=vertex([x+u*R,y+v*R,Z1],n,c);
+ vertex([x+u*S,y+v*S,Z2],n,c);
+ if(i)part.idx.push(j-2,j-1,j+1,j-2,j+1,j)
+ }}
+ if(b-a<TAU-.0001)for(let angle of [a,b])at(M(T(x,y,0),RZ(angle)),()=>{let p=[[l,0,k],[h,0,k],[h,0,f],[l,0,f]];face(...(angle===a?p:p.reverse()),c)})
+}
+function torus(x,y,z,r,t,c,N=72,bands=8,arc=TAU){
+ if(lean){N=Math.round(N*.66);bands=4}
+ for(let i=0;i<=N;i++)for(let j=0;j<=bands;j++){
+ let a=arc*i/N,b=TAU*j/bands,u=cos(a),v=sin(a),s=cos(b),k=vertex([x+u*(r+t*s),y+v*(r+t*s),z+t*sin(b)],[u*s,v*s,sin(b)],c);
+ if(i*j)part.idx.push(k-bands-2,k-1,k,k-bands-2,k,k-bands-1)
+ }}
+function radial(count,fn,a=0,span=TAU){for(let i=0;i<count;i++)at(RZ(a+i*span/count),()=>fn(i))}
+function halo(x,y,z,s,c,power=1,light=0){bulbs.push({ref:part,p:pt(basis,x,y,z),s,c,power,light})}
+function chain(x,y,z,len,r=.075){
+ let n=min(118,Math.ceil(len/(r*3.1)));
+ if(lean||n>115||r<.055){rod([x,y,z],[x,y-len,z],r*.58,bronze);return}
+ for(let i=0;i<n;i++)at(M(T(x,y-(i+.5)*len/n,z),RY(i%2?1.17:-.4)),()=>{
+ let R=r*.86;ring(0,0,0,R,.44*r,.46*r,bronze,8);})
+ rod([x,y,z],[x,y-len,z],r*.32,bronze)
+}
+function lamp(x,y,z,s=1,major=0){
+ at(T(x,y,z),()=>{
+ turn(0,0,0,[[0,.21*s,bronze],[.1*s,.21*s,gold],[.16*s,.12*s,iron],[.39*s,.092*s,brass],[.47*s,.195*s,gold],[.52*s,.195*s,fire],[.9*s,.162*s,gold],[.95*s,.21*s,bronze],[1.17*s,.04*s,gold],[1.28*s,0]],8);
+ for(let i of [-1,1])for(let j of [-1,1])rod([i*.13*s,.49*s,j*.13*s],[i*.115*s,.92*s,j*.115*s],.016*s,bronze,5);
+ halo(0,.72*s,0,s*2.35,[1,.37,.065],1.08,major)
+ })
+}
+
+// The masonry is built in bays. Spandrels close the space above each
+// archivolt, leaving actual openings to the next gallery.
+function arch(x,y,z,r,w,d,style=1,wall=0){
+ at(T(x,y,z),()=>{
+ let N=style===2?33:style?19:13,R=r+w;
+ for(let i=0;i<N;i++){
+ let a=i*PI/N,b=a+PI/N, key=i===(N-1)/2;
+ ring(0,0,0,r+w*.5-(key?.06:0)*w,w*(key?1.14:1),d+(key?.18:0),tone(style?stone:dark,.72+rnd()*.33),style===2?2:1,a+.003,b-.003);
+ if(wall){
+ let A=[R*cos(a),R*sin(a),d*.4],B=[R*cos(b),R*sin(b),d*.4],C=[B[0],R+wall,d*.4],D=[A[0],R+wall,d*.4];
+ face(A,D,C,B,tone(dark,.75+rnd()*.2),.65)
+ }}
+ if(style){
+ for(let i of lean?[1]:[-1,1]){
+ ring(0,0,i*d/2,r+.06*w,.145*w,.17,light,48,0,PI);
+ ring(0,0,i*d/2,R-.05*w,.15*w,.22,light,48,0,PI);
+ ring(0,0,i*(d/2+.086),r+.145*w,.042*w,.095,brass,48,0,PI)}
+ if(style===2){
+ ring(0,0,d/2+.08,R+.19,.29,.32,stone,64,0,PI);
+ ring(0,0,d/2+.25,R+.16,.052,.075,gold,64,0,PI);
+ radial(101,i=>box(r+w*.58,0,d/2+.04,i%5?.16:.45,.048,.08,i%5?bronze:gold),.01,PI);
+ }
+ }
+ })
+}
+function pillar(x,y,z,r,h,style=1){
+ let top=y+h;
+ if(!style){
+ cyl(x,y+h/2,z,r,h,dark,10,r*.91,false);
+ box(x,top-.25,z,r*2.5,.5,r*2.5,stone);return}
+ const u=min(r,h*.27);
+ block(x,y+.19*u,z,2.53*r,.38*u,2.53*r,dark,.065);
+ block(x,top-.16*u,z,r*2.64,.32*u,r*2.64,stone,.074);
+ let profile=[[.36,1.25,light],[.5,1.25,dark],[.55,1.13,brass],[.65,1.15,stone],[.81,1.02,light],[.89,1.065,stone],[.99,.96,dark],[1.1,.9,stone]];
+ let p=profile.map(([d,v,c])=>[u*d,v*r,c]);
+ let n=style===2?11:5;
+ for(let i=1;i<n;i++){
+ let v=.9-.088*i/n,t=mix(1.1*u,h-1.7*u,i/n);p.push([t-.022,v*r,dark],[t,v*r-.027,dark],[t+.025,v*r,stone,.74])
+ }
+ p.push(...[[1.7,.812,dark],[1.62,.852,brass],[1.54,.863,light],[1.45,.915,stone],[1.38,.89,dark],[1.25,.9,stone,.56],[.83,1.08,brass],[.76,1.14,light],[.71,1.13,dark],[.65,1.08,stone],[.5,1.25,light],[.34,1.27,stone],[.28,1.21]].map(([d,v,c,a])=>[h-u*d,r*v,c,a]));
+ turn(x,y,z,p,style===2?28:14);
+ if(!lean&&style===2)at(T(x,y,z),()=>{
+ for(let i=0;i<18;i++)at(RY(TAU*i/18),()=>{
+ rod([0,u*1.12,r*.895],[0,h-u*1.68,r*.811],r*.048,light,6);
+ beam([0,h-u*1.34,.9*r],[0,h-u*.82,1.1*r],r*.15,r*.17,light)
+ })
+ })
+}
+function rail(a,b,h=1,c=brass,gap=1.25,elaborate=true){
+ if(lean)gap*=1.55;
+ let d=sub(b,a),n=max(1,Math.round(sqrt(dot(d,d))/gap)),up=mul(Y,h);
+ for(let i=0;i<=n;i++){
+ let p=add(a,mul(d,i/n)),q=add(p,up);
+ rod(p,q,i%3?.032:.053,c,6);
+ if(!lean&&elaborate&&!(i%3)){ball(...q,.079,gold,8);cyl(...add(p,mul(Y,.12)),.085,.24,bronze,6)}
+ }
+ rod(add(a,up),add(b,up),.052,c);rod(add(a,mul(up,.41)),add(b,mul(up,.41)),.021,c,5)
+}
+function gallery(x,y,z,len,w=2.7,detail=0){
+ box(x,y-.51,z,len,.93,w,dark);
+ box(x,y-.125,z,len,.25,w+.32,stone);
+ box(x,y-.85,z,len,.145,w+.33,stone);
+ box(x,y-1.03,z,len,.24,w+.16,basalt);
+ if(detail)box(x,y-.31,z,len,.06,w+.09,brass);
+ rail([x-len/2,y,z+w/2],[x+len/2,y,z+w/2],1,bronze,detail?.78:1.45,detail)
+}
+function arcade(z,base,span,count,height,rad,offset=0,detail=0){
+ let r=span*.5-rad;
+ gallery(offset,base+height,z,count*span+2*rad,rad*2.35,detail);
+ for(let i=0;i<=count;i++){
+ let x=offset+(i-count*.5)*span;
+ pillar(x,base,z,rad,height-r-1.75*rad-1,detail);
+ if(i<count)arch(x+span/2,base+height-r-1.75*rad-1,z,r,rad*1.53,rad*2,detail,rad*.46)
+ }}
+function portal(x,y,z,angle,index){
+ at(M(T(x,y,z),RY(angle)),()=>{
+ block(0,-.25,0,6.6,.5,5,light,.09);block(0,-.61,0,6,.3,4.7,dark);
+ block(0,-.88,0,6.34,.27,4.93,stone);
+ pillar(0,-25,0,1.92,24,1);
+ let r=1.52,H=2.65;
+ arch(0,H,0,r,.72,1.35,1);
+ ring(0,H,.79,r+.36,.22,.18,bronze,44,0,PI);
+ ring(0,H,.9,r+.36,.045,.07,gold,44,0,PI);
+ at(T(0,H,0),()=>radial(25,i=>box(r+.36,0,.93,i%4?.12:.31,.05,.06,bright),0,PI*25/24));
+ for(let i of [-1,1]){
+ block(i*1.89,1.34,0,.74,2.69,1.38,dark);
+ pillar(i*1.9,0,.68,.35,H,1);
+ lamp(i*2.58,0,1.65,1.15,3.7)
+ }
+ // Recessed luminous lunette and sill.
+ box(0,H*.5,-.4,3.06,H,.02,gate);
+ ring(0,H,-.4,r/2,r,.03,gate,42,0,PI);
+ ring(0,H,.57,r-.07,.062,.06,lunar,44,0,PI);
+ for(let i of [-1,1])box(i*(r-.07),H*.5,.57,.062,H,.06,lunar);
+ halo(0,H-.78,.23,5.8,[.15,.53,.89],.28);
+ portals.push({p:pt(basis,0,H-.58,.71),index})
+ })
+}
+function hall(){
+ // A distant forest of stacked arcades, glimpsed through the main opening.
+ for(let i=0;i<(lean?2:3);i++)arcade(-43,-31+i*19,12,8,19,1.26,1,0);
+ arcade(-30,-24,8,9,18,.83,1,0);
+ for(let s of [-1,1]){
+ at(M(T(22*s,0,-8),RY(-s*1.36)),()=>{
+ for(let i=0;i<3;i++)arcade(0,-25+15*i,10,6,15,1,0,0)
+ });
+ at(M(T(s*15.8,0,-13),RY(-s*.49)),()=>{
+ arcade(0,-21,7,2,17,.86,0,1);
+ arcade(0,-4,7,2,14,.86,0,1);
+ arcade(0,10,7,2,13,.86,0,0);
+ for(let i=-1;i<=1;i++)lamp(i*6.65,10,1,1.15)
+ })
+ }
+ // Grand meridian arch
+ arch(0,2,-18,10.4,2,3.4,2,11);
+ // Clerestory braces and concentric tiers of the cupola.
+ at(M(T(0,16,0),RX(PI/2)),()=>{
+ for(let i=0;i<5;i++){
+ let r=18-i*3.1,z=-i*1.43;
+ ring(0,0,z,r,1.22,.55,dark,64);
+ ring(0,0,z+.32,r-.52,.18,.15,brass,64);
+ ring(0,0,z+.28,r+.55,.14,.17,stone,64);
+ if(i<4)radial(24,()=>{
+ beam([r,0,z],[r-3.12,0,z-1.43],.42,.55,stone);
+ beam([r,0,z+.28],[r-3.12,0,z-1.15],.066,.18,brass)
+ })
+ }
+ });
+ for(let i=0;i<(lean?0:2);i++)for(let s of [-1,1]){
+  at(M(T(s*27,0,0),RY(PI/2)),()=>arcade(0,12+i*15,10,6,15,1,0,0))
+ }
+ for(let s of [-1,1]){
+ pillar(11.45*s,-21,-18,1.48,23,2);
+ block(11.5*s,1.79,-18,4,.62,4.3,light);
+ pillar(16*s,-22,0,1.82,32,2);
+ pillar(15.82*s,10,0,1.73,15,1);
+ at(M(T(15.97*s,0,-4),RY(PI/2)),()=>{
+ arch(0,10,0,2.35,1.42,3,1,6);gallery(0,14,0,9,3,1)
+ });
+ let post=s<0?-13.85:18.72;
+ pillar(post,-21,9,1.55,25,2);
+ pillar(post,4,9,1.55,24,2);
+ at(M(T(post,0,14.85),RY(PI/2)),()=>arch(0,4,0,4.1,2.3,3.5,1,7));
+ for(let i=0;i<2;i++){
+ let x=s*(7.4+i*1.2);
+ chain(x,15,-8+i*.7,10.3-i*1.8,.046);
+ lamp(x,3.54+i*1.8,-8+i*.7,1.07)
+ }
+ }
+ at(M(T(0,0,34),RY(PI)),()=>{for(let i=0;i<3;i++)arcade(0,-23+i*15,10,6,15,1,0,0)});
+ // Galleries deep in the well
+ arcade(-11,-31,9,5,20,.9,0,0);
+ arcade(6,-33,9,5,18,.92,0,0);
+ portal(-11.35,.08,-3.35,.39,1);
+ portal(11.5,1.48,-5,-.5,2);
+ for(let s of [-1,1]){
+ gallery(s*16.9,s<0?.08:1.48,s<0?-3.35:-5,6.5,3.15,1);
+ let x=s*8.3;
+ pillar(x,-22,-12.6,.89,19,1);
+ block(x,-3,-12.6,3.8,.4,3.8,stone);lamp(x,-2.8,-11.3,1.5)
+ }
+}
+
+// A path is authored with +X along the run. Hinges and telescoping
+// sections are evaluated in this frame, so the slider is reversible.
+function span(a,b){let [x,h,z]=sub(b,a);return {base:mm(T(...a),RY(atan2(-z,x))),l:Math.hypot(x,z),h}}
+function run(l,h,w,style=1){
+ let n=max(2,Math.round(max(l/.45,abs(h)/.216))),d=l/n,r=h/n;
+ for(let i=0;i<n;i++){
+ let x=(i+.5)*d,y=r*(i+1);
+ box(x,y-.203,0,d+.008,.39,w,tone(stone,.79+.19*rnd()),.49);
+ box(x,y-.046,0,d+.055,.095,w+.13,tone(light,.89+.18*rnd()));
+ if(!lean&&style>0)box(x-d/2-.016,y-.087,0,.04,.034,w+.09,brass);
+ }
+ beam([0,-.515,0],[l,h-.515,0],.51,w*.95,dark);
+ for(let s of [-1,1]){
+ let z=s*(w*.5-.05);
+ beam([0,-.56,z],[l,h-.56,z],.235,.19,style?bronze:stone);
+ beam([0,-.5,z+s*.094],[l,h-.5,z+s*.094],.055,.065,style?gold:dark);
+ if(style){
+ if(!lean)for(let k=0;k<2;k++){
+ let a=[l*k*.5,h*k*.5-.63,z],b=[l*(k+1)*.5,h*(k+1)*.5-.63,z];
+ let u=add(a,[.12,-.69,0]),v=add(b,[-.12,-.69,0]),m=mul(add(a,b),.5);
+ beam(a,u,.13,.17,bronze);beam(b,v,.13,.17,bronze);
+ beam(u,m,.114,.146,brass);beam(v,m,.114,.146,brass)
+ }
+ rail([0,0,z],[l,h,z],.88,brass,.89,true);
+ for(let i=0;i<=4;i++)cyl(l*i/4,h*i/4-.168,z,.078,.58,bronze,7)
+ }
+ }}
+function stair(a,b,w,style=1){let {base,l,h}=span(a,b);at(base,()=>run(l,h,w,style))}
+function platform(p,w,d,deep=true){
+ at(T(...p),()=>{
+ block(0,-.14,0,w,.28,d,light,.045);block(0,-.46,0,w-.21,.37,d-.21,dark);
+ box(0,-.35,0,w-.08,.063,d-.08,brass);
+ block(0,-.71,0,w-.06,.18,d-.06,stone);
+ if(deep)pillar(0,-24,0,min(d,w)*.31,23.2,1);
+ else turn(0,0,0,[[-3.2,0,gold],[-2.48,.14,bronze],[-2.18,.36,gold],[-2.06,.36,iron],[-1.89,.32,brass],[-1.32,.61,dark],[-.96,1,light],[-.8,1]],12)
+ })
+}
+const A=[-1.5,-6.66,1.35],B=[9.12,-5.06,0],C=[2,-4.59,-8],D=[-9,-3.14,2],eye0=[0,6,26],E=add(eye0,mul(sub(A,eye0),7.2/12.66));
+const phase=(p,a,b,c,d)=>smooth(a,b,p)*(1-smooth(c,d,p));
+const lock=p=>phase(p,.42,.555,.655,.8);
+function staircase(){
+ for(let [p,s] of [[A,3.4],[B,3.6],[C,3.48],[D,3.8]])platform(p,s,s);
+ for(let [p,s] of [[B,1],[C,-1],[D,1]]){
+ lamp(p[0]-1.35,p[1],p[2]+s*1.3,1.03,3.2);
+ lamp(p[0]+1.36,p[1],p[2]+s*1.3,1.03)
+ }
+ // The two ends have the same projection from the Grand Hall, at
+ // different depths. Each rises into the next when the hinges close.
+ {
+ let {base,l,h}=span(A,B);
+ assembly(p=>M(base,RY(-.66*(1-phase(p,.14,.37,.74,.96)))),()=>run(l,h,2.25))
+ }
+ {
+ let {base,l,h}=span(B,C);
+ for(let s of [0,1]){
+ 
+ let q=s?span(C,B):span(B,C);
+ // Three nested sliding leaves on each side, carried on trunnions.
+ let len=l/6;
+ for(let j=0;j<3;j++)assembly(p=>{
+ let open=phase(p,.235+j*.035,.424+j*.04,.685-j*.005,.901-j*.036);
+ return M(q.base,RZ(-.19*(1-phase(p,.19,.34,.78,.98))),T(j*len*(.098+.902*open),-.19*j*(1-open),0))
+ },()=>{
+ let w=2.16-j*.092,d=q.h*.5;
+ beam([0,d-.37,0],[len,d-.37,0],.54,w,dark);
+ for(let i=0;i<3;i++)box((i+.5)*len/3,d-.086,0,len/3-.02,.17,w+.15,light);
+ for(let sign of [-1,1]){
+ let z=sign*w/2;
+ box(len/2,d-.44,z,len,.13,.14,brass);
+ box(len/2,d-.78,z,len,.26,.15,bronze);ball(len,d-.44,z,.124,gold,10);
+ rail([0,d,z],[len,d,z],.95,gold,.85)
+ }
+ })
+ }
+ }
+ {
+ let {base,l,h}=span(C,D);
+ let m=p=>M(base,RY(.26*(1-phase(p,.04,.26,.84,.99))));
+ assembly(m,()=>run(l*.49,h*.49,2.08));
+ assembly(p=>M(m(p),T(l*.49,h*.49,0),RZ(-.74*(1-phase(p,.18,.4,.76,.93)))),()=>{
+ run(l*.51,h*.51,2.08);
+ rod([0,-.38,-1.24],[0,-.38,1.24],.28,brass,18)
+ })
+ }
+ {
+ let {base,l,h}=span(D,E);
+ let m=p=>M(base,RY(-.205*(1-phase(p,.22,.45,.69,.96))));
+ assembly(m,()=>run(l*.55,h*.55,1.83));
+ assembly(p=>M(m(p),T(l*.55,h*.55,0),RZ(-.355*(1-lock(p)))),()=>{
+ run(l*.45,h*.45,1.83);rod([0,-.38,-1.12],[0,-.38,1.12],.21,brass);
+ at(T(l*.45,h*.45,0),()=>{
+ platform(O,2.09,2.09,false);
+ lamp(.73,0,.77,.89,3.6);lamp(.73,0,-.77,.89)
+ })
+ })
+ }
+ stair(D,[-11.35,.08,-1.26],2.32);
+ platform([14.33,-2.15,-1.68],2.45,2.89);
+ stair(B,[14.33,-2.15,-1.68],2);
+ stair([14.33,-2.15,-1.68],[12.46,1.48,-4.15],1.77);
+ stair([-8.3,-2.8,-12.6],[-10.9,.08,-4],2);
+ stair([8.3,-2.8,-12.6],[11.5,1.48,-5.5],2);
+ for(let s of [-1,1]){
+ // Secondary spirals descend around the two lift shafts.
+ let cx=s<0?-13.4:16.01,cz=s<0?5.1:3.54;
+ pillar(cx,-25,cz,1.02,27,1);
+ for(let i=0;i<(lean?63:122);i++)at(M(T(cx,-i*.174+(s<0?2:-1),cz),RY(s*(i*.174+1.2))),()=>{
+ box(2.19,0,0,2.49,.22,.61,stone,.75);box(2.19,.11,0,2.58,.058,.64,light);
+ if(i%2===0)cyl(3.3,.5,0,.034,.93,brass,6);
+ rod([3.3,.97,0],[3.25,.796,-s*.571],.059,gold,6)
+ });
+ for(let j=0;j<(lean?2:3);j++){
+ let y=6.2-j*8;
+ stair([s*6.6,y-4,-24],[s*19,y+2,-23],2,0);
+ stair([s*19,y-6,-23],[s*6.6,y-4,-24],2,0);
+ }
+ }
+ stair([-13,-4.81,7.7],[-5.5,-1.93,15.9],3.5);
+ stair([6.5,-10.1,15.22],[16.7,-5.11,10],3.2);
+ // Concentric annular balconies frame the shaft below the loop.
+ for(let i=0;i<3;i++)at(M(T(0,-11-i*5,0),RX(PI/2)),()=>{
+ ring(0,0,0,8.6,2.74,.66,dark,64);
+ ring(0,0,-.39,8.6,2.94,.16,stone,64);
+ ring(0,0,-.54,7.32,.16,.14,gold,64);
+ radial(12,()=>cyl(0,8.6,.48,.41,1.04,bronze,8))
+ })
+}
+
+// Instruments, clockwork and counterpoises
+function wheel(x,y,z,r,n,motion,angle=0,offset=0){
+ let pitch=TAU*r/n;
+ assembly((p,t)=>M(T(x,y,z),RY(angle),RZ(offset+motion*t)),()=>{
+ ring(0,0,0,r*.88,r*.194,.5,bronze,n*2);
+ ring(0,0,.235,r*.882,r*.121,.12,brass,n*2);
+ ring(0,0,.31,r*.93,.035,.052,gold,n*2);
+ ring(0,0,.29,r*.81,.06,.078,gold,n*2);
+ radial(n,i=>{
+ box(r-.014,0,0,pitch*.52,pitch*.44,.48,brass);
+ if(!(i%2))cyl(r*.87,0,.33,pitch*.073,.085,bright,6)
+ });
+ radial(n>=32?10:6,i=>{
+ box(.49*r,0,0,.68*r,.13*r,.32,bronze);
+ box(.49*r,0,.172,.59*r,.058*r,.066,brass);
+ for(let s of [-1,1])beam([.53*r,0,0],[.8*r,s*r*.14,0],r*.063,.275,brass)
+ });
+ ring(0,0,0,r*.27,r*.065,.43,brass,36);
+ ring(0,0,0,r*.16,r*.135,1.05,bronze,36);
+ ring(0,0,.53,r*.19,.076,.08,gold,36);
+ rod([0,0,-2],[0,0,1.03],r*.104,iron,20);
+ ball(0,0,1.03,r*.11,brass,16,.115*r);
+ ring(0,0,.58,r*.137,.037,.148,gold,32);
+ radial(10,()=>{ball(r*.17,0,.578,.054,bright,8)});
+ radial(n,()=>box(r*.867,0,.308,r*.071,.025,.034,bright))
+ })
+}
+function weight(x,y,z,s,delta,dir){
+ assembly((p,t)=>T(x,y-delta*phase(p,.09,.47,.64,.98)+(dir?sin(t)*.34:0),z),()=>{
+ chain(0,24,0,24,.069);
+ let profile=[[-3.8,0,bright],[-3.2,.105,brass],[-2.9,.34,gold],[-2.8,.42,bronze],[-2.7,.36,brass],[-2.47,.45,iron],[-2.39,.445,gold],[-2.32,.4,patina],[-.9,.4,gold],[-.83,.46,bronze],[-.63,.46,brass],[-.4,.29,gold],[-.12,.2,bronze],[0,.07]];
+ turn(0,0,0,profile.map(([y,r,c])=>[y*s,r*s,c]),16);
+ for(let i=0;i<8;i++)at(RY(i*PI/4),()=>box(.39*s,-1.6*s,0,.036*s,1.54*s,.058*s,gold));
+ })
+}
+function clockwork(){
+ wheel(12.39,-3.43,6.88,3.96,44,1,-.27);
+ wheel(7.01,-5.22,5.39,1.98,22,-2,-.27,.217);
+ wheel(-13.63,6.59,-.5,3.96,44,-1,.34);
+ wheel(-8.22,8.16,-2.41,1.98,22,2,.34,.09);
+ wheel(-10,-7.7,4.7,3.04,36,1,.31);
+ weight(-6.77,10,-2.03,1,4.37,false);
+ weight(-7.62,12.6,-1.7,.74,4.23,true);
+ weight(6.84,8.84,1.58,1.04,3.93,true);
+ weight(7.59,11.87,1.37,.72,4.5,false);
+ for(let side of [-1,1])for(let i=0;i<3;i++)chain(side*(11.81+i*.83),15,6.5+i*.34,32,.056+i*.012)
+}
+function dial(r,w,depth,num,ornate){
+ let z=depth/2;
+ ring(0,0,0,r,w,depth,ornate?brass:gold,100);
+ for(let i of [-1,1]){
+ ring(0,0,z*i,r,w*.76,.027,ornate?bronze:brass,100);
+ if(i===1)ring(0,0,0,r+w*.45,.038,depth+.077,bright,100);
+ torus(0,0,i*z,r-w*.48,.026,gold,90,6);
+ if(num&&(!lean||i===1))radial(num,j=>{
+ let big=j%6===0,mid=j%3===0;
+ box(r+w*(big?0:mid?.105:.195),0,(z+.02)*i,w*(big?.73:mid?.5:.29),big?.038:.017,.024,big?bright:gold);
+ if(ornate&&big)at(M(T(r-w*.87,0,0),RZ(PI*.25)),()=>box(0,0,0,.104,.104,depth*.92,gold))
+ })
+ }
+ if(ornate)radial(8,()=>{
+ ball(r+.01,0,z+.055,.101,gold,10);if(!lean)ball(r+.01,0,-z-.055,.101,gold,10);
+ box(r+w*.59,0,0,.164,.18,depth*.72,brass)
+ })
+}
+function balance(y,s,sign){
+ let p=[[0,.075,brass],[.2,.13,bright],[.27,.31,bronze],[.36,.33,gold],[.45,.26,patina],[.65,.18,brass],[.84,.245,bright],[.91,.23,bronze],[1.04,.135,gold],[1.62,0]];
+ turn(0,y,0,(sign===1?p:p.slice().reverse().map((x,i)=>[x[0],x[1],p[max(0,p.length-2-i)][2]])).map(([y,r,c])=>[y*sign*s,r*s,c]),18)
+}
+function armillary(){
+ const center=T(0,2.18,0);
+ at(center,()=>{
+ chain(0,21,0,16.8,.125);
+ balance(4.13,1.3,1);balance(-4.13,1,-1);
+ for(let i of [-1,1]){
+ rod([0,7.76,0],[i*3.16,2.87,0],.035,bright);
+ rod([0,9.34,.1],[i*3.16,2.9,.05],.019,brass);
+ rod([0,5.35,0],[i*1.89,3.86,0],.04,gold);
+ ball(0,i*4.16,0,.27,gold,22);
+ }
+ ball(0,6.75,0,.14,gold);ball(0,7.75,0,.21,brass);
+ torus(0,0,0,4.42,.027,bright,128,6);
+ // A fine outer register with compass points.
+ radial(48,i=>{
+ let b=i%6===0;
+ box(4.39,0,0,b?.3:.093,b?.055:.026,.045,gold);
+ if(b)at(T(4.51,0,0),()=>{ball(0,0,0,.082,bright,10);rod([.05,0,0],[.34,0,0],.018,gold)})
+ });
+ });
+ assembly((p,t)=>M(center,RY(.24*sin(t)),RZ(.09*sin(t))),()=>dial(4.139,.294,.29,192,true));
+ assembly((p,t)=>M(center,RZ(-.515+.29*cos(t)),RY(.49+1.45*sin(t+.16)),RZ(t)),()=>{
+ dial(3.405,.168,.14,120,false);
+ rod([0,-3.508,0],[0,3.508,0],.047,brass);
+ for(let s of [-1,1]){ball(0,s*3.41,0,.137,gold);ball(0,s*3.21,0,.078,bright)}
+ });
+ assembly((p,t)=>M(center,RZ(.33+.33*sin(t)),RX(1.15+.49*cos(t+.93)),RZ(-t*2)),()=>{
+ dial(3.745,.212,.2,144,true);
+ for(let i of [-1,1]){
+ ball(i*3.745,0,0,.192,patina,24);
+ torus(i*3.745,0,0,.19,.023,gold,24)
+ }
+ });
+ assembly((p,t)=>M(center,RZ(-.38-.32*sin(t)),RY(1.1+.64*cos(t*2)),RZ(-t)),()=>{
+ dial(3.072,.124,.146,72,false);
+ rod([0,-3.15,0],[0,3.15,0],.042,gold);
+ ball(0,-3.07,0,.134,gold);ball(0,3.07,0,.134,bright)
+ });
+ assembly((p,t)=>M(center,RZ(-.35+t),RY(.53+.56*sin(t)),RZ(t)),()=>{
+ torus(0,0,0,2.705,.052,bright,96);
+ torus(0,0,0,2.53,.016,gold,96,6);
+ ball(0,2.7,0,.257,patina,28);
+ torus(0,2.7,0,.258,.021,gold,32);
+ ball(0,-2.7,0,.153,bright,18);
+ });
+ assembly((p,t)=>M(center,RZ(.53),RX(1-.35*cos(t)),RZ(t*3)),()=>{
+ torus(0,0,0,2.12,.034,gold);
+ ball(-2.12,0,0,.255,light,22);
+ ball(2.12,0,0,.235,brass,18);
+ });
+ assembly((p,t)=>M(center,RZ(t*.5)),()=>{
+ torus(0,0,0,1.59,.037,gold);
+ radial(64,i=>{
+ let l=i%8===0?.47:i%2===0?.269:.123;
+ box(1.59+l*.5,0,0,l,.021,.026,i%4===0?lit:gold)
+ });
+ });
+ assembly((p,t)=>M(center,RY(-t)),()=>{
+ ball(0,0,0,1.046,sun,64);
+ halo(0,0,0,9.1,[1,.414,.066],.67,8.85);
+ halo(0,0,0,4.36,[1,.65,.18],.83)
+ });
+ // Twin planetary clocks hanging above the lateral galleries.
+ for(let s of [-1,1]){
+ let m=T(s*16,6.55,-8);
+ at(m,()=>{chain(0,12,0,10.5);balance(-1.61,.59,-1);ball(0,0,0,.39,sun);halo(0,0,0,3.31,[1,.49,.16],1,4);ring(0,0,0,1.57,.093,.148,gold)});
+ assembly((p,t)=>M(m,RZ(s*.55),RY(t*s)),()=>{ring(0,0,0,1.4,.11,.086,brass);at(RX(1.21),()=>{ring(0,0,0,1.67,.09,.089,bright);ball(1.67,0,0,.16,brass)})})
+ }
+}
+function build(){
+ verts=[];inds=[];parts=[];part={f:()=>I,idx:[],m:I};parts.push(part);
+ hall();staircase();clockwork();armillary();
+ for(let p of parts){p.offset=inds.length*4;p.n=p.idx.length;for(let i of p.idx)inds.push(i);p.idx=null}
+}
+
+// Components use a shared linear-light buffer, encoded as sqrt(L)/2.
+// The depth buffer drives contact shade, aerial perspective and light shafts.
+const header=`#version 300 es
+precision highp float;
+precision highp sampler2DShadow;
+`;
+const vert=`
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec4 mat;
+layout(location=3) in float ao;
+uniform mat4 vp,model;
+out vec3 P,N,obj;
+out vec4 material;
+out float cavity;
+void main(){
+ obj=pos;
+ P=(model*vec4(pos,1.)).xyz;
+ N=mat3(model)*normal;
+ material=mat;cavity=ao;
+ gl_Position=vp*vec4(P,1.);
+}`;
+const shadowVert=`
+layout(location=0) in vec3 pos;
+uniform mat4 vp,model;
+void main(){gl_Position=vp*model*vec4(pos,1.);}`;
+const shadeFuncs=`
+uniform mat4 shadow;
+uniform sampler2DShadow shade;
+uniform vec3 moon;
+float sh(vec3 uv){
+ float f=clamp(10.*(.5-max(abs(uv.x-.5),abs(uv.y-.5))),0.,1.);
+ return mix(.3,texture(shade,uv),f);
+}
+float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
+`;
+const frag=shadeFuncs+`
+in vec3 P,N,obj;
+in vec4 material;
+in float cavity;
+out vec4 color;
+uniform vec3 eye;
+uniform float clearance;
+uniform float angle;
+uniform vec4 lights[14];
+uniform sampler2D tex;
+float sq(float x){return x*x;}
+vec4 stoneTex(vec3 p,vec3 n){
+ #ifdef LITE
+ return texture(tex,p.xy+p.z*vec2(.447,.278));
+ #else
+ vec3 w=n*n;w*=w;w/=dot(w,vec3(1));
+ return texture(tex,p.yz)*w.x+texture(tex,p.xz)*w.y+texture(tex,p.xy)*w.z;
+ #endif
+}
+void main(){
+ // Open a sightline through the near-side arcade during an orbit.
+ float barrier=clearance-1./gl_FragCoord.w;
+ if(barrier>0. && barrier>hash(gl_FragCoord.xy)*.56)discard;
+ vec3 v=normalize(eye-P),n=normalize(N),base=material.rgb;
+ vec3 albedo=base*base;
+ float kind=material.a,metal=step(.5,kind);
+ if(kind>1.5){
+  vec3 light=base*base*4.;
+  if(kind>2.5&&kind<3.5){
+   float m=stoneTex(obj*.55,n).r;
+   float f=.38+.64*pow(max(0.,dot(n,v)),.6);
+   light=vec3(4.7,1.36,.24)*f*(.24+1.3*m)+vec3(.4,.14,.018);
+  }else if(kind>3.5&&kind<4.5){
+   vec2 center=P.x>0.?vec2(11.5,3.56):vec2(-11.35,2.16);
+   vec2 q=vec2((P.x-center.x)*1.085,(P.y-center.y)*.698);
+   float r=length(q);
+   float spin=atan(q.y,q.x)+angle+r*1.8;
+   vec2 flow=vec2(cos(spin),sin(spin))*r;
+   float f=texture(tex,flow*.58).r;
+   float stars=pow(texture(tex,flow*.106).b,17.);
+   float wave=smoothstep(.83,1.,sin(19.*r-2.*angle+4.*f));
+   light=vec3(.014,.16,.284)*(.1+f*f*2.3+.44*wave+pow(max(r*.72,0.),4.))+vec3(.51,.82,1.)*stars;
+  }else if(kind<2.5){light=vec3(4.,2.15,.63);}
+  color=vec4(sqrt(light)*.5,1.);return;
+ }
+ vec4 t=stoneTex(obj*.239,n),fine=stoneTex(obj*1.23,n);
+ float rough=t.g*.62+fine.r*.38;
+ float veins=1.-smoothstep(.01,.046,abs(t.r-.507));
+ float grain=clamp(.49+.65*t.r+.28*fine.g-.17*veins+.11*(fine.b-.5),.44,1.35);
+ albedo*=mix(grain,.25+rough*1.48,metal);
+ if(metal>.5)albedo=mix(albedo,vec3(.028,.1,.083),smoothstep(.635,.815,rough)*.78);
+ n=normalize(n+(.018+.059*metal)*(fine.bgr-.5));
+ vec3 l=moon;
+ float nd=dot(n,l),facing=clamp(dot(n,v),0.,1.);
+ float fr=pow(1.-facing,3.);
+ vec3 suv=(shadow*vec4(P+n*.047,1.)).xyz*.5+.5;suv.z-=.00062;
+ float vis=sh(suv);
+ vec3 ambient=mix(vec3(.018,.029,.043),vec3(.285,.367,.458),clamp(n.y*.5+.46,0.,1.));
+ ambient*=clamp(.81+P.y*.035,.26,1.24);
+ float sky=clamp(.34+n.y*.44-n.z*.25,0.,1.);
+ vec3 direct=vec3(1.28,1.79,2.23)*max(nd,0.)*vis;
+ vec3 spec=vec3(1.8,2.28,2.8)*pow(max(dot(n,normalize(v+l)),0.),mix(20.,68.,metal))*vis;
+ vec3 light=vec3(0);
+ for(int i=0;i<11;i++){
+ vec3 delta=lights[i].xyz-P;
+ float dd=dot(delta,delta),power=lights[i].w;
+ float rad=i==0?130.:33.;
+ float att=power*max(0.,1.-dd/rad)/(dd+ (i==0?1.1:.33));
+ if(att>0.){
+ vec3 wi=delta*inversesqrt(dd+.00001);
+ vec3 tint=vec3(1.,i==0?.49:.38,i==0?.122:.066)*att;
+ light+=tint*(max(dot(n,wi),0.)+.065);
+ spec+=tint*pow(max(dot(n,normalize(v+wi)),0.),mix(16.,54.,metal))*1.8;
+ }}
+ vec3 refl=reflect(-v,n);
+ float band=pow(max(.0,1.-abs(refl.y-.43)),9.)+.79*pow(max(.0,1.-abs(refl.y+.3)),16.);
+ float glint=pow(max(0.,dot(refl,normalize(vec3(-.74,.31,.45)))),15.);
+ vec3 env=vec3(.24,.36,.44)*max(0.,refl.y+.38)+vec3(1.,.845,.59)*(.064+.635*band+glint*2.36);
+ vec3 rgb=albedo*(ambient+direct+light);
+ rgb+=spec*mix(vec3(.059),albedo*2.3+vec3(.19),metal);
+ rgb+=metal*(env*(albedo*1.07+vec3(.012))*(.36+.79*rough)+vec3(.18,.12,.047)*fr);
+ rgb+=vec3(.118,.158,.197)*fr*(.08+.34*sky)*(.13+vis);
+ color=vec4(sqrt(max(vec3(0.),rgb*cavity))*.5,1.);
+}`;
+const screen=`
+out vec2 uv;
+void main(){
+ uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+ gl_Position=vec4(uv*2.-1.,0.,1.);
+}`;
+const atmosphere=shadeFuncs+`
+in vec2 uv;
+out vec4 color;
+uniform sampler2D image,depthMap,tex;
+uniform vec2 pixel,fov;
+uniform vec3 eye,forward,up,right;
+float depthAt(vec2 q){return 10./(100.-texture(depthMap,q).r*99.9);}
+void main(){
+ vec2 q=(uv*2.-1.)*fov;
+ vec3 view=forward+q.x*right+q.y*up;
+ vec3 d=normalize(view);
+ float z=depthAt(uv),dist=z*length(view);
+ float jitter=hash(gl_FragCoord.xy);
+ vec3 rgb=texture(image,uv).rgb;rgb*=rgb*4.;
+ float oc=0.;
+ vec2 k=vec2(cos(jitter*6.28),sin(jitter*6.28));
+ float span=clamp(1./(max(z,2.)*fov.y*pixel.y),5.,68.);
+ for(int i=0;i<SAMPLES;i++){
+  float a=(float(i)+.66)/float(SAMPLES);
+  float dz=z-depthAt(uv+k*pixel*(1.45+span*a*.48));
+  oc+=smoothstep(.012,.14*a+.06,dz)*(1.-smoothstep(.14,1.12,dz));
+  k=mat2(-.737,-.676,.676,-.737)*k;
+ }
+ rgb*=max(.24,1.-oc*(1.36/float(SAMPLES)));
+ // Integrate the moon's visibility along the eye ray, with jittered taps.
+ vec3 stepDir=(shadow*vec4(d,0.)).xyz*.5*(min(dist,60.)/float(SHAFTS));
+ vec3 suv=(shadow*vec4(eye,1.)).xyz*.5+.5+stepDir*jitter;
+ float shaft=0.;
+ for(int i=0;i<SHAFTS;i++){
+  shaft+=sh(suv);suv+=stepDir;
+ }
+ shaft/=float(SHAFTS);
+ float a=clamp(dot(d,moon),0.,1.);
+ float mist=1.-exp(-.000459*pow(max(0.,dist-13.),1.78));
+ vec3 fog=mix(vec3(.009,.019,.03),vec3(.176,.322,.462),smoothstep(-.39,.24,d.y));
+ vec3 rays=vec3(.272,.498,.724)*shaft*(.21+pow(a,7.)*2.55)*min(dist,57.)*.008;
+ if(z>98.){
+  float clouds=texture(tex,d.xy*1.5).r;
+  fog=vec3(.25,.435,.624)*(.3+clouds)*smoothstep(-.66,.25,d.y)+vec3(.5,.78,1.)*pow(a,12.);
+ }
+ rgb=mix(rgb,fog,mist)+rays;
+ color=vec4(sqrt(rgb)*.5,1.);
+}`;
+const speckVS=`
+layout(location=0) in vec4 a;
+uniform mat4 vp;
+uniform float theta,height;
+out float shine;
+void main(){
+ float t=theta*2.+a.w*77.;
+ vec3 p=a.xyz+vec3(.32*sin(t),.65*cos(t+a.x),.33*sin(t*1.5));
+ vec4 clip=vp*vec4(p,1.);
+ gl_Position=clip;
+ gl_PointSize=clamp((.028+.06*a.w)*height/max(1.,clip.w),1.2,6.);
+ shine=(.19+.8*a.w)*(.65+.33*sin(t*2.))*smoothstep(1.,6.,clip.w);
+}`;
+const speckFS=`
+in float shine;
+out vec4 color;
+void main(){color=vec4(vec3(.92,.72,.43)*shine*pow(max(0.,1.-length(gl_PointCoord*2.-1.)),1.7),1.);}
+`;
+const glowVS=`
+layout(location=0) in vec2 corner;
+layout(location=1) in vec4 pos;
+layout(location=2) in vec4 tint;
+uniform mat4 vp;
+uniform sampler2D depthMap;
+uniform vec2 fov;
+uniform float clearance;
+out vec2 uv;out vec3 hue;
+void main(){
+ vec4 clip=vp*vec4(pos.xyz,1.);
+ vec2 center=.5+.5*clip.xy/clip.w;
+ float dep=10./(100.-texture(depthMap,center).r*99.9);
+ float v=smoothstep(-pos.w*.25,-pos.w*.103,dep-clip.w);
+ if(clip.w<max(.1,clearance-.44)||any(greaterThan(abs(center-.5),vec2(.5))))v=0.;
+ gl_Position=vec4(clip.xy+corner*pos.w*.5/fov,0.,clip.w);
+ uv=corner;hue=tint.rgb*tint.w*v;
+}`;
+const glowFS=`
+in vec3 hue;in vec2 uv;out vec4 color;
+void main(){
+ float d=length(uv);
+ float glow=.33*pow(max(1.-d,0.),3.)+.17*exp(-d*9.);
+ color=vec4(hue*glow,1.);
+}`;
+const blur=`
+in vec2 uv;
+out vec4 color;
+uniform sampler2D image;
+uniform vec2 stepUV;
+uniform int bright;
+void main(){
+ vec3 s=vec3(0.);
+ for(int i=-4;i<=4;i++){
+  vec3 q=texture(image,uv+stepUV*float(i)).rgb;
+  if(bright>0)q*=smoothstep(.405,.85,max(q.r,max(q.g,q.b)));
+  s+=q*exp(-.139*float(i*i));
+ }
+ color=vec4(s*.213,1.);
+}`;
+const finish=`
+in vec2 uv;out vec4 color;
+uniform sampler2D image,bloom;
+uniform float aspect;
+void main(){
+ vec2 du=1./vec2(textureSize(image,0));
+ vec3 q=texture(image,uv).rgb;
+ // Resolve contrasting subpixel brasswork before the film curve.
+ vec3 n=texture(image,uv+vec2(0.,du.y)).rgb;
+ vec3 s=texture(image,uv-vec2(0.,du.y)).rgb;
+ vec3 e=texture(image,uv+vec2(du.x,0.)).rgb;
+ vec3 w=texture(image,uv-vec2(du.x,0.)).rgb;
+ vec3 v0=(n+s+e+w)*.25;
+ vec3 lum=vec3(.34,.51,.15);
+ float edge=smoothstep(.03,.33,dot(abs(q-v0),lum));
+ vec2 dir=vec2(dot(n-s,lum),dot(w-e,lum));
+ dir=dir/(length(dir)+.025)*du*.74;
+ vec3 along=.5*(texture(image,uv+dir).rgb+texture(image,uv-dir).rgb);
+ q=mix(mix(q,along,.56),v0,.16+.3*edge);
+ vec3 b=texture(bloom,uv).rgb;
+ vec3 l=q*q*4.+.43*b;
+ vec2 v=uv-.5;
+ float vig=1.-1.47*dot(v,v);
+ l*=vig*1.04;
+ vec3 film=l*(2.51*l+.029)/(l*(2.43*l+.59)+.166);
+ film=pow(max(vec3(.00001),film),vec3(.481));
+ film=film*vec3(1.038,1.,.966)+vec3(.008,.016,.025);
+ float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ color=vec4(film+.016*(noise-.5),1.);
+}`;
+
+function textureData(){
+ const n=256,a=new Uint8Array(n*n*4),noise=Float32Array.from({length:n*n},rnd);
+ function field(x,y,f){
+  x*=f;y*=f;let i=floor(x),j=floor(y),u=smooth(0,1,x-i),v=smooth(0,1,y-j);
+  const p=(x,y)=>noise[(x&(f-1))+n*(y&(f-1))];
+  return mix(mix(p(i,j),p(i+1,j),u),mix(p(i,j+1),p(i+1,j+1),u),v)
+ }
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  let i=(x+y*n)*4,u=x/n,v=y/n;
+  let m=field(u,v,4),j=field(u,v,8),k=field(u,v,16),l=field(u,v,32),h=field(u,v,64),s=field(u,v,128);
+  let t=u+.22*(j-.5)+.11*(k-.5)+.052*(l-.5)+.017*(h-.5)+.009*(s-.5);
+  a[i]=255*(.51*field(t,v+(.25*m),4)+.17*m+.14*l+.08*h+.06*s+.04*rnd());
+  a[i+1]=255*(.26*j+.22*k+.18*l+.14*h+.1*s+.1*rnd());a[i+2]=255*rnd();a[i+3]=255
+ }
+ return a
+}
+const mobile=matchMedia('(pointer: coarse)').matches;
+let scale=1,sw=1,sh=1;
+function initGL(g){
+ const info=g.getExtension('WEBGL_debug_renderer_info');
+ software=!!(info&&/swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+ const small=lean=software||mobile||navigator.hardwareConcurrency<6;
+ const shader=(type,src)=>{
+ let s=g.createShader(type);g.shaderSource(s,header+src);g.compileShader(s);
+ if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));return s};
+ function program(v,f){
+ let p=g.createProgram();g.attachShader(p,shader(g.VERTEX_SHADER,v));g.attachShader(p,shader(g.FRAGMENT_SHADER,f));g.linkProgram(p);
+ if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
+ let u={};for(let i=0;i<g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i++){
+ let n=g.getActiveUniform(p,i).name;u[n.split('[')[0]]=g.getUniformLocation(p,n)
+ }
+ return {p,u}}
+ const litP=program(vert,software?("#define LITE\n"+frag):frag),shadowP=program(shadowVert,'void main(){}'),airP=program(screen,'#define SAMPLES '+(software?3:small?5:9)+'\n#define SHAFTS '+(software?5:small?8:15)+'\n'+atmosphere),
+ dustP=program(speckVS,speckFS),glowP=program(glowVS,glowFS),blurP=program(screen,blur),finalP=program(screen,finish);
+ function use(p){g.useProgram(p.p);return p.u}
+ function buffer(data,type=g.ARRAY_BUFFER){let b=g.createBuffer();g.bindBuffer(type,b);g.bufferData(type,data,g.STATIC_DRAW);return b}
+ function attr(i,n,stride,off,div=0){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,stride*4,off*4);if(div)g.vertexAttribDivisor(i,div)}
+ function vao(){let v=g.createVertexArray();g.bindVertexArray(v);return v}
+ build();
+ const meshes=vao();
+ buffer(new Float32Array(verts));buffer(new Uint32Array(inds),g.ELEMENT_ARRAY_BUFFER);
+ attr(0,3,11,0);attr(1,3,11,3);attr(2,4,11,6);attr(3,1,11,10);
+ verts=null;inds=null;
+ const dust=vao(),dustCount=small?620:1550;
+ let particles=[];for(let i=0;i<dustCount;i++)particles.push(rnd()*38-19,rnd()*23-11,rnd()*38-20,rnd());
+ buffer(new Float32Array(particles));attr(0,4,4,0);
+ const halos=vao(),glowData=new Float32Array(8*bulbs.length),lampData=new Float32Array(56);
+ buffer(new Float32Array([-1,-1,1,-1,-1,1,1,1]));attr(0,2,2,0);
+ let hb=buffer(glowData);attr(1,4,8,0,1);attr(2,4,8,4,1);
+ g.bindVertexArray(null);
+ function texture(w,h,dep=false,cmp=false,data=null){
+ let b=g.createTexture();g.bindTexture(g.TEXTURE_2D,b);
+ g.texImage2D(g.TEXTURE_2D,0,dep?g.DEPTH_COMPONENT24:g.RGBA8,w,h,0,dep?g.DEPTH_COMPONENT:g.RGBA,dep?g.UNSIGNED_INT:g.UNSIGNED_BYTE,data);
+ const param=(what,v)=>g.texParameteri(g.TEXTURE_2D,what,v);
+ let filter=dep&&!cmp?g.NEAREST:g.LINEAR;
+ param(g.TEXTURE_MAG_FILTER,filter);param(g.TEXTURE_MIN_FILTER,data?g.LINEAR_MIPMAP_LINEAR:filter);
+ for(let v of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])param(v,data?g.REPEAT:g.CLAMP_TO_EDGE);
+ if(data)g.generateMipmap(g.TEXTURE_2D);
+ if(cmp)param(g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);
+ return b
+ }
+ const tex=texture(256,256,false,false,textureData());
+ function target(w,h,dep=false,only=false){
+ let fb=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,fb);
+ let color=only?null:texture(w,h),depth=dep?texture(w,h,true,only):null;
+ if(color)g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,color,0);
+ else{g.drawBuffers([g.NONE]);g.readBuffer(g.NONE)}
+ if(depth)g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,depth,0);
+ if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('Framebuffer unavailable');
+ return {w,h,fb,color,depth}
+ }
+ const size=software?768:small?1024:2048,shadowBuf=target(size,size,true,true);
+ const moon=norm([.54,1,-.69]),east=norm(cross(Y,moon)),north=cross(moon,east);
+ const shadow=M([1/26,0,0,0,0,1/26,0,0,0,0,-1/54,0,0,0,0,1],look(O,east,north,moon));
+ let raw,air,b1,b2;
+ function resize(){
+ let a=Math.min(max(devicePixelRatio||1,small?1:1.28),1.75,sqrt((software?735000:small?1090000:2510000)/(innerWidth*innerHeight)))*scale;
+ sw=canvas.width=max(2,Math.round(innerWidth*a));sh=canvas.height=max(2,Math.round(innerHeight*a));
+ for(let r of [raw,air,b1,b2])if(r){g.deleteTexture(r.color);g.deleteTexture(r.depth);g.deleteFramebuffer(r.fb)}
+ raw=target(sw,sh,true);air=target(sw,sh);b1=target(max(sw>>2,1),max(sh>>2,1));b2=target(b1.w,b1.h)
+ }
+ function start(r){g.bindFramebuffer(g.FRAMEBUFFER,r?r.fb:null);g.viewport(0,0,r?r.w:sw,r?r.h:sh)}
+ function bind(loc,t,i){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);g.uniform1i(loc,i)}
+ const matrix=(loc,v)=>g.uniformMatrix4fv(loc,false,v);
+ function draw(u,vp){
+ matrix(u.vp,vp);g.bindVertexArray(meshes);
+ for(let s of parts){matrix(u.model,s.m);g.drawElements(g.TRIANGLES,s.n,g.UNSIGNED_INT,s.offset)}
+ }
+ function quad(){g.bindVertexArray(null);g.drawArrays(g.TRIANGLES,0,3)}
+ function beamPass(u){matrix(u.shadow,shadow);bind(u.shade,shadowBuf.depth,2);g.uniform3fv(u.moon,moon);bind(u.tex,tex,3)}
+ let cast=-1;
+ function render(cam,p){
+ let {eye,vp,right,up,forward,fx,fy}=cam,t=p*TAU;
+ for(let s of parts)s.m=s.f(p,t);
+ let index=1;
+ for(let i=0;i<bulbs.length;i++){
+ let l=bulbs[i],q=pt(l.ref.m,...l.p);
+ glowData.set([...q,l.s,...l.c,l.power],8*i);
+ if(l.light>0)lampData.set([...q,l.light],l.light===8.85?0:4*(index++))
+ }
+ g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.depthMask(true);
+ let u;
+ if(!software||abs(cast-p)>.018){
+  cast=p;start(shadowBuf);g.clear(g.DEPTH_BUFFER_BIT);
+  u=use(shadowP);draw(u,shadow)
+ }
+ start(raw);g.clearColor(.17,.24,.32,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+ u=use(litP);beamPass(u);
+ g.uniform1f(u.angle,t);g.uniform1f(u.clearance,cam.clearance);g.uniform3fv(u.eye,eye);g.uniform4fv(u.lights,lampData);
+ draw(u,vp);
+ g.disable(g.CULL_FACE);g.depthMask(false);
+ g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);
+ u=use(dustP);matrix(u.vp,vp);g.uniform1f(u.height,sh);g.uniform1f(u.theta,t);
+ g.bindVertexArray(dust);g.drawArrays(g.POINTS,0,dustCount);
+ g.disable(g.BLEND);g.disable(g.DEPTH_TEST);
+ start(air);u=use(airP);beamPass(u);
+ bind(u.image,raw.color,0);bind(u.depthMap,raw.depth,1);
+ g.uniform2f(u.pixel,1/sw,1/sh);g.uniform2f(u.fov,fx,fy);
+ for(let [k,d] of Object.entries({eye,right,up,forward}))g.uniform3fv(u[k],d);
+ quad();
+ g.enable(g.BLEND);
+ u=use(glowP);g.uniform1f(u.clearance,cam.clearance);matrix(u.vp,vp);g.uniform2f(u.fov,fx,fy);
+ bind(u.depthMap,raw.depth,1);
+ g.bindVertexArray(halos);g.bindBuffer(g.ARRAY_BUFFER,hb);g.bufferSubData(g.ARRAY_BUFFER,0,glowData);
+ g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,bulbs.length);
+ g.disable(g.BLEND);
+ u=use(blurP);
+ for(let i=0;i<(software?2:4);i++){
+ let dest=i%2?b2:b1,src=i?i%2?b1:b2:air;
+ start(dest);bind(u.image,src.color,0);g.uniform1i(u.bright,i?0:1);
+ let r=i<2?.85:2.6;g.uniform2f(u.stepUV,i%2?0:r/b1.w,i%2?r/b1.h:0);quad()
+ }
+ start(null);u=use(finalP);bind(u.image,air.color,0);bind(u.bloom,b2.color,1);quad()
+ }
+ return {render,resize}
+}
+
+// Camera presets use [target, azimuth, elevation, distance]. First view is
+// also the exact station point used to construct the perspective paradox.
+const presets=[
+ ['观星大厅',0,-.78,0,0,atan2(6.78,26),Math.hypot(6.78,26)],
+ ['浑天仪',0,1.92,0,-.55,.17,15.26],
+ ['齿轮长廊',9.65,-3.3,5.7,-.32,.134,15.7],
+ ['无尽阶梯',-.4,-3.1,3,.69,.72,22]
+];
+let pose=presets[0].slice(1),view=0,flight=null,dirty=true,resize=true,engine,fallback=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let p=reduce.matches?.60:.432,playing=!reduce.matches,speed=1,scrub=false;
+function camera(){
+ let [x,y,z,a,e,r]=pose,back=[sin(a)*cos(e),sin(e),cos(a)*cos(e)],eye=add([x,y,z],mul(back,r)),right=norm(cross(Y,back)),up=cross(back,right);
+ let ratio=innerWidth/innerHeight;
+ let fy=.445*max(1,1.025/ratio);
+ let vp=mm(perspective(1/fy,ratio,.1,100),look(eye,right,up,back));
+ let exposed=max(smooth(.23,.72,abs(sin(a))),smooth(.31,.88,abs(e-.22)));
+ let nearCut=mix(18.1,8.35,exposed);
+ // Tighten the sightline on close approaches to the wheels and bridges.
+ nearCut-=min(4.,.34*Math.hypot(x,z));
+ return {vp,eye,right,up,forward:mul(back,-1),fx:fy*ratio,fy,clearance:max(1.1,r-nearCut)}
+}
+function travel(i){
+ view=i;
+ let dest=presets[i].slice(1);
+ pose[3]=dest[3]+atan2(sin(pose[3]-dest[3]),cos(pose[3]-dest[3]));
+ flight={from:pose.slice(),dest,time:performance.now()};
+ if(reduce.matches||fallback){pose=dest;flight=null}
+ updateChoices();dirty=true
+}
+function turnCamera(dx,dy){
+ flight=null;pose[3]-=dx;pose[4]=clamp(pose[4]+dy,-.55,1.39);dirty=true
+}
+function zoom(x){flight=null;pose[5]=clamp(pose[5]*x,5.1,32);dirty=true}
+function marks(){
+ $('markers').replaceChildren();
+ for(let o of portals){
+ let b=document.createElement('button');o.el=b;
+ b.className='marker';b.setAttribute('aria-label','传送至'+presets[o.index][0]);
+ b.innerHTML='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#08101885" stroke="#ffdf9fac"/><path d="M20 6 31.5 20 20 34 8.5 20Z"/><path fill="currentColor" d="m20 14 4 6-4 6-4-6Z"/></svg><span>'+presets[o.index][0]+'</span>';
+ b.onclick=()=>travel(o.index);$('markers').append(b)
+ }
+}
+function project(c,P){
+ let v=sub(P,c.eye),d=dot(v,c.forward);
+ return [innerWidth*(.5+.5*dot(c.right,v)/(d*c.fx)),innerHeight*(.5-.5*dot(c.up,v)/(d*c.fy)),d]
+}
+function place(cam){
+ for(let o of portals){
+ let [x,y,d]=project(cam,o.p);
+ o.el.hidden=!!(flight||view!==0||d<3||cos(pose[3])<.935||abs(pose[4]-.25)>.47||x<20||x>innerWidth-20||y<(innerHeight<541?54:86)||y>innerHeight-(innerHeight<541?76:innerWidth<650?170:145));
+ x=clamp(x,24,innerWidth-24);
+ o.el.style.setProperty('--tip-shift',(clamp(x,43,innerWidth-43)-x)+'px');
+ if(!o.el.hidden)o.el.style.transform='translate('+(x-24)+'px,'+(y-24)+'px)'
+ }
+}
+const toggles=[$('view'),$('speed')],rates=[.25,.5,1,1.5,2];
+function closeLists(){
+ for(let b of toggles){b.setAttribute('aria-expanded','false');$(b.id+'s').hidden=true}
+}
+function choices(b,labels,fn){
+ let menu=$(b.id+'s');
+ labels.forEach((label,i)=>{
+ let a=document.createElement('button');a.textContent=label;
+ a.onclick=()=>{fn(i);closeLists();b.focus()};menu.append(a)
+ });
+ b.onclick=()=>{
+ let open=menu.hidden;closeLists();
+ if(open){menu.hidden=false;b.setAttribute('aria-expanded','true');menu.querySelector('[aria-pressed=true]').focus()}
+ };
+ menu.onkeydown=e=>{
+ if(e.key=='ArrowUp'||e.key=='ArrowDown'){
+ e.preventDefault();let list=[...menu.querySelectorAll('button')];list[(list.indexOf(document.activeElement)+(e.key==='ArrowUp'?-1:1)+list.length)%list.length].focus()
+ }}
+}
+choices($('speed'),rates.map(x=>x+'×'),i=>{speed=rates[i];updateChoices()});
+choices($('view'),presets.map(x=>x[0]),travel);
+function updateChoices(){
+ $('speedName').textContent=speed+'×';$('viewName').textContent=presets[view][0];
+ for(let b of toggles){
+ const i=b.id==='view'?view:rates.indexOf(speed);
+ const label=b.id==='view'?'当前视角，':'运转速度，';
+ b.setAttribute('aria-label',label+$(b.id+'Name').textContent);
+ $(b.id+'s').querySelectorAll('button').forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
+ }}
+for(let ev of ['pointerdown','focusin'])document.addEventListener(ev,e=>{if(!e.target.closest('.select'))closeLists()});
+function play(to){
+ playing=to;let b=$('play');
+ b.setAttribute('aria-label',playing?'暂停':'继续播放');b.title=(playing?'暂停':'继续播放')+'（空格键）';
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(to?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3 21 12 6 21Z')+'"/></svg>';dirty=true
+}
+$('play').onclick=()=>play(!playing);
+reduce.addEventListener('change',()=>{if(reduce.matches){play(false);if(flight){pose=flight.dest;flight=null}}});
+const timeline=$('time');
+function timeUI(){
+ let a=Math.round(p*1000),n=Math.round(p*100);
+ if(+timeline.value!==a)timeline.value=a;
+ timeline.style.setProperty('--v',a*.1+'%');
+ if($('progressText').textContent!==n+'%'){$('progressText').textContent=n+'%';timeline.setAttribute('aria-valuetext',n+'%')}
+}
+timeline.oninput=()=>{p=+timeline.value*.001;dirty=true;timeUI()};
+timeline.onpointerdown=()=>{scrub=true};window.addEventListener('pointerup',()=>scrub=false);window.addEventListener('pointercancel',()=>scrub=false);
+timeline.onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','PageUp','PageDown','End','Home'].includes(e.key))play(false)};
+$('reset').onclick=()=>travel(0);
+const guide=$('guide');
+$('help').onclick=()=>{guide.showModal();dirty=true};
+$('close').onclick=()=>guide.close();
+guide.addEventListener('click',e=>{
+ let r=guide.getBoundingClientRect();
+ if(e.target===guide&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))guide.close()
+});
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').hidden=true}};
+document.addEventListener('fullscreenchange',()=>{
+ let active=!!document.fullscreenElement;
+ $('full').setAttribute('aria-label',active?'退出全屏':'进入全屏');
+ $('full').title=$('full').getAttribute('aria-label')+'（F）';
+ $('full').querySelector('path').setAttribute('d',active?'M4 9h5V4m6 0v5h5m0 6h-5v5M9 20v-5H4':'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5')
+});
+function interaction(){
+ let pointers=new Map(),tap;
+ let pair=()=>{let [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+ canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ canvas.classList.add('moving');tap=pointers.size===1?[e.clientX,e.clientY]:null
+ };
+ canvas.onpointermove=e=>{
+ let last=pointers.get(e.pointerId);if(!last)return;
+ let old=pointers.size===2?pair():0;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2&&old>0)zoom(old/max(1,pair()));
+ else if(pointers.size===1){
+ let k=3.3/max(500,innerHeight);turnCamera((e.clientX-last.x)*k,(e.clientY-last.y)*k)
+ }
+ };
+ canvas.onpointerup=e=>{
+ if(tap&&Math.hypot(tap[0]-e.clientX,tap[1]-e.clientY)<7){
+ let c=camera();
+ for(let o of portals){let [x,y,d]=project(c,o.p);
+ if(!o.el.hidden&&abs(tap[0]-x)<innerHeight*.63/(d*c.fy)&&abs(tap[1]-y)<innerHeight*.94/(d*c.fy)){travel(o.index);break}}
+ }
+ };
+ canvas.onlostpointercapture=e=>{pointers.delete(e.pointerId);if(!pointers.size)canvas.classList.remove('moving')};
+ canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?.03:.001),-.27,.27)))},{passive:false})
+}
+document.addEventListener('keydown',e=>{
+ if(guide.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ let k=e.key.toLowerCase(),tag=e.target.tagName;
+ if(k==='escape'){
+ let b=toggles.find(b=>b.getAttribute('aria-expanded')==='true');if(b){closeLists();b.focus()}return}
+ if(tag==='INPUT'&&['home','end','pageup','pagedown','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return;
+ if(e.target.closest('.popup'))return;
+ if(k===' '&&tag==='BUTTON')return;
+ if(k===' ')play(!playing);
+ else if(k==='r')travel(0);
+ else if(k==='f')$('full').click();
+ else if(k==='?'||k==='？')$('help').click();
+ else if('1234'.includes(k)&&k.length===1)travel(+k-1);
+ else if(['[',']','【','】'].includes(k)){play(false);p=clamp(p+((k===']'||k==='】')?.01:-.01))}
+ else if(k==='+'||k==='=')zoom(.91);
+ else if(k==='-'||k==='_')zoom(1.1);
+ else if(k==='arrowleft'||k==='arrowright')turnCamera(k==='arrowright'?-.076:.076,0);
+ else if(k==='arrowup'||k==='arrowdown')turnCamera(0,k==='arrowup'?.058:-.058);
+ else return;
+ e.preventDefault()
+});
+
+// Native Canvas 2D backup. The line drawing shares the four cameras,
+// perspective construction, orbital period and staircase hinge timing.
+function drawing(){
+ const c=canvas.getContext('2d');
+ portals=[{p:[-11.35,2.15,-3.35],index:1},{p:[11.5,3.55,-5],index:2}];
+ marks();
+ const ink='#0c1a24',edge='#ab8758',rim='#ecc989',sky='#588291';
+ const stars=Array.from({length:430},()=>[rnd(),rnd(),rnd()]);
+ function resize(){
+ let d=min(1.75,devicePixelRatio||1,sqrt(2100000/(innerWidth*innerHeight)));
+ sw=canvas.width=Math.round(innerWidth*d);sh=canvas.height=Math.round(innerHeight*d);
+ c.setTransform(d,0,0,d,0,0)
+ }
+ function render(cam,p){
+ let t=p*TAU,w=innerWidth,h=innerHeight;
+ let skyG=c.createRadialGradient(w*.5,h*.45,0,w*.5,h*.5,h*.72);
+ skyG.addColorStop(0,'#234356');skyG.addColorStop(1,'#060c14');
+ c.fillStyle=skyG;c.fillRect(0,0,w,h);
+ function path(points,color,width=1,fill){
+ c.beginPath();
+ let skip=true;
+ for(let P of points){
+ let [x,y,d]=project(cam,P);if(d<max(.4,cam.clearance)){skip=true;continue}
+ if(skip)c.moveTo(x,y);else c.lineTo(x,y);skip=false
+ }
+ if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+ c.strokeStyle=color;c.lineWidth=width;c.stroke()
+ }
+ function orb(P,r,color){
+ let [x,y,d]=project(cam,P);if(d<max(cam.clearance,.5))return;
+ let size=r*h/(2*cam.fy*d);
+ c.shadowColor=color;c.shadowBlur=min(45,size*1.4+4);
+ c.fillStyle=color;c.beginPath();c.arc(x,y,size,0,TAU);c.fill();
+ c.shadowBlur=0
+ }
+ function arc(m,r,color,width=1,span=TAU,fill=null){
+ let pts=[];for(let j=0;j<=84;j++)pts.push(pt(m,r*cos(span*j/84),r*sin(span*j/84),0));
+ path(pts,color,width,fill)
+ }
+ for(let [x,y,z] of stars){
+ c.fillStyle='rgba(255,222,168,'+(.3+.28*sin(t+z*50))+')';
+ c.fillRect(x*w+5*cos(t+z*40),y*h+7*sin(2*t+z*15),z*1.8,z*1.8)
+ }
+ for(let i=-3;i<=3;i++)for(let j=-1;j<2;j++){
+ let x=i*12,y=3+j*18;
+ for(let r of [5,5.27,5.86]){
+ arc(T(x,y,-18),r,sky,.75,PI);
+ for(let s of [-1,1])path([[x+s*r,y,-18],[x+s*r,y-12,-18]],sky,.7)
+ }
+ }
+ for(let o of portals){
+ let [x,y,z]=o.p;
+ for(let r of [1.5,1.64,1.88,2.25]){
+ let points=[[x+r,y-2,z]];
+ for(let i=0;i<=40;i++)points.push([x+r*cos(PI*i/40),y+.55+r*sin(PI*i/40),z]);
+ points.push([x-r,y-2,z]);path(points,r>1.55?rim:'#85daff',r>.5?1.2:1)
+ }
+ for(let s of [-1,1])orb([x+s*2.45,y-1.87,z],.13,'#ffb65b')
+ }
+ function gear(x,y,z,r,n,rotation){
+ let m=M(T(x,y,z),RZ(rotation)),q=[];
+ for(let i=0;i<n;i++)for(let j=0;j<4;j++){
+ let a=(i+j*.25)*TAU/n,R=r*(j<2?1.045:.958);q.push(pt(m,R*cos(a),R*sin(a),0))
+ }
+ path(q,edge,1.45);for(let k of [.13,.21,.79,.88])arc(m,r*k,edge);
+ for(let i=0;i<8;i++){let a=i*PI/4;path([.21,.79].map(k=>pt(m,r*k*cos(a),r*k*sin(a),0)),rim,3)}
+ }
+ gear(12.39,-3.43,6.88,3.96,44,t);gear(7.01,-5.22,5.39,1.98,22,-2*t);gear(-13.63,6.59,-.5,3.96,44,-t);
+ function walk(m,l,H){
+ let q=(i,y,s)=>pt(m,i*l,H*i+y,s);
+ path([q(0,0,-1),q(0,0,1),q(1,0,1),q(1,0,-1)],rim,1,ink);
+ let n=Math.ceil(l*2.2);
+ for(let i=0;i<=n;i++)path([q(i/n,0,1),q(i/n,0,-1)],edge,.86);
+ for(let s of [-1,1]){
+ for(let i=0;i<=n;i+=2)path([q(i/n,0,s),q(i/n,.86,s)],edge,.85);
+ for(let y of [.86,-.45])path([q(0,y,s),q(1,y,s)],rim,1.25)
+ }
+ }
+ let v=span(A,B);walk(M(v.base,RY(-.66*(1-phase(p,.14,.37,.74,.96)))),v.l,v.h);
+ for(let q of [span(B,C),span(C,B)])walk(q.base,q.l*.5*(.29+.71*phase(p,.25,.48,.69,.9)),q.h*.5);
+ for(let [s,e,k,f] of [[C,D,.49,-.74*(1-phase(p,.18,.4,.76,.93))],[D,E,.55,-.355*(1-lock(p))]]){
+ let q=span(s,e);
+ walk(q.base,q.l*k,q.h*k);walk(M(q.base,T(k*q.l,k*q.h,0),RZ(f)),q.l*(1-k),q.h*(1-k))
+ }
+ for(let s of [-1,1]){
+ let y=6.8-phase(p,.09,.47,.64,.98)*4,x=6.84*s;
+ path([[x,22,0],[x,y,0],[x-.3,y-.5,0],[x,y-2.8,0],[x+.3,y-.5,0],[x,y,0]],rim,1.2,ink);
+ path([[s*3.2,5.08,0],[0,10,0],[0,24,0]],edge,1.5)
+ }
+ let core=T(0,2.18,0);
+ arc(core,4.42,edge);arc(core,4.3,rim,2);arc(core,3.97,rim,2);
+ for(let i=0;i<144;i++){let m=M(core,RZ(i*TAU/144));path([pt(m,4.3,0,0),pt(m,i%6?4.18:4,0,0)],rim,1)}
+ orb([0,2.18,0],1.02,'#ffce76');
+ for(let i=0;i<5;i++){
+ let q=M(core,RZ(t+i*1.6),RY(.96+.69*sin(t+i*.67)),RZ(t*2));
+ arc(q,3.9-i*.51,rim,1.9);arc(q,3.82-i*.51,edge);
+ orb(pt(q,3.9-i*.51,0,0),.157,i%2?'#91c7d4':'#ffcd83')
+ }
+ }
+ return {render,resize}
+}
+
+
+let g,lastFrameStarted=false;
+try{
+ g=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
+ if(!g)switchToPlan();
+ else {
+ engine=initGL(g);
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();switchToPlan()});
+ marks();
+ }
+}catch(e){console.warn(e);switchToPlan()}
+interaction();lastFrameStarted=true;
+function switchToPlan(){
+ if(fallback)return;fallback=true;
+ let node=canvas.cloneNode(false);canvas.replaceWith(node);canvas=node;
+ $('markers').replaceChildren();portals=[];
+ $('notice').hidden=false;$('notice').textContent='WebGL 不可用，已切换至交互式星仪图';
+ engine=drawing();resize=true;if(lastFrameStarted)interaction()
+}
+play(playing);updateChoices();timeUI();
+let last=0,avg=16,samples=0;
+window.addEventListener('resize',()=>{resize=true;samples=0});
+document.addEventListener('visibilitychange',()=>{last=0;dirty=true});
+function frame(now){
+ requestAnimationFrame(frame);
+ if(document.hidden)return;
+ if(now-last<14&&last&&!dirty&&!resize)return;
+ let dt=last?now-last:0;last=now;
+ if(flight){
+ let a=smooth(0,1,(now-flight.time)/1520);
+ pose=flight.from.map((v,i)=>mix(v,flight.dest[i],a));
+ if(a>=1)flight=null;
+ dirty=true
+ }
+ if(playing&&!guide.open&&!scrub){
+ p=(p+min(dt,software?500:100)/48000*speed)%1;dirty=true;
+ if(!fallback&&dt>0&&dt<1200){
+ avg=mix(avg,dt,.057);samples++;
+ if(samples>(software?16:84)&&avg>(software?128:29)&&scale>(software?.73:.58)){scale=max(software?.72:.57,scale*.82);resize=true;samples=0}
+ if(samples>300&&avg<17.3&&scale<.98){scale=min(1,scale+.07);resize=true;samples=0}
+ }
+ }
+ if(resize){engine.resize();dirty=true;resize=false}
+ if(!dirty)return;
+ timeUI();let cam=camera();engine.render(cam,p);place(cam);
+ dirty=false
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
